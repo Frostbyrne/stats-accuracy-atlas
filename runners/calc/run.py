@@ -106,7 +106,7 @@ def main():
         open(src, "w").write(fods)
         prof = "file://" + os.path.join(td, "profile")
         subprocess.run([soffice, f"-env:UserInstallation={prof}", "--headless", "--calc", "--convert-to",
-                        "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,true,false,false",
+                        "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,false,false,false",
                         "--outdir", td, src], check=True, capture_output=True, timeout=1800)
         out = {}
         with open(os.path.join(td, "cases.csv"), newline="") as fh:
