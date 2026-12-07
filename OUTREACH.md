@@ -71,6 +71,8 @@ Commons Statistics 1.3 returns correct values for all four.
 | 2026-12-07 | Live results site (re-run weekly) | https://frostbyrne.github.io/stats-accuracy-atlas/ |
 | 2026-12-07 | Release v1.0.0 with the preprint PDF attached | https://github.com/Frostbyrne/stats-accuracy-atlas/releases/tag/v1.0.0 |
 | 2026-12-07 | Standalone repros, re-run on CI (23/23 reproduce) | [`repros/`](repros/) |
+| 2026-12-07 | Internet Archive snapshot of the results site | http://web.archive.org/web/20261207060058/https://frostbyrne.github.io/stats-accuracy-atlas/ |
+| 2026-12-07 | Internet Archive snapshot of the repository | http://web.archive.org/web/20261207060117/https://github.com/Frostbyrne/stats-accuracy-atlas |
 
 ## Needs a human account (optional; not done)
 
