@@ -436,6 +436,14 @@ def main():
             if not floats_eq(v.get("x"), c["x"]):
                 continue
             return v.get("verdict")
+        # round 2 (runners/<key>/verification.json) records case ids directly
+        import glob as _g
+        f = os.path.join(ROOT, "runners", L["key"], "verification.json")
+        if os.path.exists(f):
+            d = json.load(open(f))
+            for v in (d["items"] if isinstance(d, dict) else d):
+                if v.get("id") == c["id"]:
+                    return v.get("verdict")
         return None
 
     picked = []
