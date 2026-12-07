@@ -17,6 +17,7 @@ jobs:
         run: |
           soffice --version
           mkdir -p results
+          python runners/calc/probe.py | tee results/probe.txt
           python runners/calc/run.py cases.json results/calc.json
           python compare.py cases.json calc=results/calc.json | tee results/calc-compare.txt
       - uses: actions/upload-artifact@v7
