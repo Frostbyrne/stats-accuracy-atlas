@@ -187,10 +187,10 @@ Two mature libraries served as controls from the start: SciPy~\cite{virtanen2020
 Commons Statistics, which are developed independently of each other and of the harness. In this
 snapshot they return \LibScipyCoreBad{} and \LibCstatCoreBad{} wrong results, respectively, in the
 core tier, with median accuracies of \LibScipyMedianDigits{} and \LibCstatMedianDigits{} correct
-digits. Two libraries added later, Boost.Math (\LibBoostNCore{} core cases) and the Python standard
-library (\LibPystdlibNCore{} core cases), also return \LibBoostCoreBad{} and \LibPystdlibCoreBad{}
-wrong core-tier results. A wrong reference or a parameterization mistake in the harness would show
-up as a failure in every control at the same case. Zero failures in four independently developed
+digits. Three libraries added later, Boost.Math (\LibBoostNCore{} core cases), GSL
+(\LibGslNCore{}) and the Python standard library (\LibPystdlibNCore{}), return \LibBoostCoreBad{},
+\LibGslCoreBad{} and \LibPystdlibCoreBad{} wrong core-tier results respectively. A wrong reference or a parameterization mistake in the harness would show
+up as a failure in every control at the same case. Zero failures in five independently developed
 libraries is strong evidence that the references and conversions are right.
 
 \paragraph{Reference bugs caught by the controls.}
@@ -395,6 +395,17 @@ runners, scores all cases, regenerates the results page, and appends one line pe
 versions and scores to a history file. Fixes therefore show up, and regressions surface, within a
 week of a release. At the time of this snapshot the history contains \NHistoryRuns{} run(s) on
 \NHistoryDates{} date(s), from \HistoryFirst{} to \HistoryLast.
+
+Tracking the latest releases has already mattered in the first days of the project. GSL was first
+benchmarked at version 2.8, where the independent verification confirmed silent and loud failures:
+gamma, $\chi^2$ and beta inverse CDFs that return \texttt{NaN} with an error on valid inputs, and
+a Student $t$ inverse for one degree of freedom that loses precision in the tail, because $P-0.5$
+rounds to $-0.5$. GSL 2.9, released a week before this snapshot, returns correct values for all of
+them, and the weekly run picked up the new release automatically. Likewise, the Python standard
+library's \texttt{NormalDist.cdf} returned $0$ at $p=10^{-30}$ under Python 3.12 but is accurate in
+current releases. A one-off benchmark would have reported bugs that had already been fixed, or
+missed that they were fixed. For users on platforms that still ship older versions, the affected
+versions and cases are recorded in the repository's verification log.
 
 The paper itself is generated in the same spirit. All numbers and tables in this document are
 produced by a script from the same results file that drives the web page, so a new version of the
