@@ -9,7 +9,9 @@ on:
     types: [published]
 permissions:
   contents: write   # needed only to attach the PDF to a release
-concurrency: { group: paper-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: paper-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest

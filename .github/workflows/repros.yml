@@ -12,7 +12,9 @@ on:
 permissions:
   contents: read
 
-concurrency: { group: repros-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: repros-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   repros:
     runs-on: ubuntu-latest

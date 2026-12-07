@@ -10,7 +10,9 @@ permissions:
   contents: write
   pages: write
   id-token: write
-concurrency: { group: weekly-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: weekly-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   bench:
     runs-on: ubuntu-latest
