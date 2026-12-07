@@ -48,6 +48,8 @@ jobs:
           cd /tmp/gsl-src && ./configure --prefix="$HOME/.local" --disable-static -q && make -j2 -s && make install -s
           echo "PKG_CONFIG_PATH=$HOME/.local/lib/pkgconfig" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$HOME/.local/lib" >> "$GITHUB_ENV"
+      - name: LibreOffice Calc (headless)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libreoffice-calc-nogui
       - name: Install latest library releases and build runners
         env: { JULIA_NUM_THREADS: "1" }
         run: |

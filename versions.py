@@ -31,5 +31,7 @@ v["r"] = sh("Rscript -e 'cat(as.character(getRversion()))'").strip()
 _jl = os.environ.get("JULIA") or (sh("command -v julia").strip() or os.path.expanduser("~/.local/julia/bin/julia"))
 m = re.search(r"Distributions (\S+)", sh(f"JULIA_NUM_THREADS=1 {_jl} --startup-file=no --project=runners/julia runners/julia/version.jl"))
 v["julia"] = m.group(1) if m else ""
+m = re.search(r"LibreOffice (\S+)", sh("soffice --version"))
+v["calc"] = m.group(1) if m else ""
 json.dump(v, open(sys.argv[1], "w"), indent=1)
 print(v)

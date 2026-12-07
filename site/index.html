@@ -54,7 +54,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
 <body>
 <main>
 <h1>Stats Accuracy Atlas</h1>
-<p class="lede">How many digits can you trust? Distribution functions (CDF, survival/p-value, quantile, density) and their special-function building blocks, in fourteen widely used libraries, checked against 50-digit <a href="https://mpmath.org">mpmath</a> references.</p>
+<p class="lede">How many digits can you trust? Distribution functions (CDF, survival/p-value, quantile, density) and their special-function building blocks, in sixteen widely used libraries, including a spreadsheet,, checked against 50-digit <a href="https://mpmath.org">mpmath</a> references.</p>
 <p class="meta" id="meta"></p>
 
 <h2>Summary</h2>
@@ -77,7 +77,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
 <div class="scroll"><table id="fails"></table></div>
 
 <h2>Method</h2>
-<p>For each distribution and parameter set, quantile points from p = 10<sup>−300</sup> to 1 − 10<sup>−14</sup> are solved to 50 digits, rounded to the nearest double, and the CDF, survival function and density are recomputed at that exact double. Each library therefore receives exactly representable inputs, and its output is compared with the correctly computed answer for those inputs. Quantile cases ask for the inverse at the given double p. Quantiles at p within 10<sup>−5</sup> of 1 are scored in the extreme tier. There, a double p pins down the tail probability 1 − p to only about 11 digits, and libraries usually offer an inverse survival function for that job. Survival functions are computed directly, never as 1 − CDF. Libraries without a native survival function are not scored on it. Computing 1 − CDF in double precision cannot represent tail p-values below about 10<sup>−16</sup>, and that is a property of the API, not a bug.</p>
+<p>For each distribution and parameter set, quantile points from p = 10<sup>−300</sup> to 1 − 10<sup>−14</sup> are solved to 50 digits, rounded to the nearest double, and the CDF, survival function and density are recomputed at that exact double. Each library therefore receives exactly representable inputs, and its output is compared with the correctly computed answer for those inputs. Quantile cases ask for the inverse at the given double p. Quantiles at p within 10<sup>−5</sup> of 1 are scored in the extreme tier. There, a double p pins down the tail probability 1 − p to only about 11 digits, and libraries usually offer an inverse survival function for that job. LibreOffice Calc is driven headlessly through cell formulas and read back at the 15 significant digits that Calc stores and displays. That cannot change a good, degraded or wrong grade, and Calc is tested on Student t, χ² and F only at integer degrees of freedom, matching spreadsheet conventions. Survival functions are computed directly, never as 1 − CDF. Libraries without a native survival function are not scored on it. Computing 1 − CDF in double precision cannot represent tail p-values below about 10<sup>−16</sup>, and that is a property of the API, not a bug.</p>
 <p>Parameterizations are normalized: gamma uses shape and <i>scale</i> (runners convert to rate where needed), and Student's t is the standard t with ν degrees of freedom. Every runner and every reference formula is in the <a id="repolink" href="#">repository</a>. If you think a reference is wrong, the formulas are in <code>ref.py</code>.</p>
 <p>A scheduled GitHub Action re-runs the whole benchmark every week against each library's <b>latest release</b>, so fixed bugs disappear and regressions show up without anyone having to do anything.</p>
 
@@ -244,6 +244,24 @@ function repro(lib, c) {
       const n = {t:'tdist', chi2:'chisq', gamma:'gamma', f:'fdist', beta:'beta'}[c.dist];
       if (c.fn === 'pdf') return wrap(`gsl_ran_${n}_pdf(${[x, ...p].join(', ')})`);
       return wrap(`gsl_cdf_${n}_${suf}(${[x, ...p].join(', ')})`);
+    },
+    calc() {
+      const n = v => String(v);
+      if (c.dist === 'special') {
+        const m = {lgamma:'GAMMALN.PRECISE', gamma:'GAMMA', erf:'ERF.PRECISE', erfc:'ERFC.PRECISE'}[c.fn];
+        return `=${m}(${n(p[0])})   ' LibreOffice Calc (also Excel syntax with , separators)`;
+      }
+      const F = {
+        normal: {cdf:`NORM.DIST(${x};${p[0]};${p[1]};1)`, pdf:`NORM.DIST(${x};${p[0]};${p[1]};0)`, ppf:`NORM.INV(${x};${p[0]};${p[1]})`},
+        t: {cdf:`T.DIST(${x};${p[0]};1)`, pdf:`T.DIST(${x};${p[0]};0)`, sf:`T.DIST.RT(${x};${p[0]})`, ppf:`T.INV(${x};${p[0]})`},
+        chi2: {cdf:`CHISQ.DIST(${x};${p[0]};1)`, pdf:`CHISQ.DIST(${x};${p[0]};0)`, sf:`CHISQ.DIST.RT(${x};${p[0]})`, ppf:`CHISQ.INV(${x};${p[0]})`},
+        gamma: {cdf:`GAMMA.DIST(${x};${p[0]};${p[1]};1)`, pdf:`GAMMA.DIST(${x};${p[0]};${p[1]};0)`, ppf:`GAMMA.INV(${x};${p[0]};${p[1]})`},
+        f: {cdf:`F.DIST(${x};${p[0]};${p[1]};1)`, pdf:`F.DIST(${x};${p[0]};${p[1]};0)`, sf:`F.DIST.RT(${x};${p[0]};${p[1]})`, ppf:`F.INV(${x};${p[0]};${p[1]})`},
+        beta: {cdf:`BETA.DIST(${x};${p[0]};${p[1]};1)`, pdf:`BETA.DIST(${x};${p[0]};${p[1]};0)`, ppf:`BETA.INV(${x};${p[0]};${p[1]})`},
+        binomial: {cdf:`BINOM.DIST(${x};${p[0]};${p[1]};1)`, pdf:`BINOM.DIST(${x};${p[0]};${p[1]};0)`},
+        poisson: {cdf:`POISSON.DIST(${x};${p[0]};1)`, pdf:`POISSON.DIST(${x};${p[0]};0)`},
+      }[c.dist][c.fn];
+      return `=${F}   ' LibreOffice Calc cell formula`;
     },
     gomath() {
       const m = {lgamma:'math.Lgamma',gamma:'math.Gamma',erf:'math.Erf',erfc:'math.Erfc',erfinv:'math.Erfinv',erfcinv:'math.Erfcinv'}[c.fn];

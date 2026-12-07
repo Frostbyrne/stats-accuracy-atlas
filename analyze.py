@@ -20,6 +20,7 @@ LIBS = [  # (key, display name, language, result file)
     ("julia", "Distributions.jl", "Julia", "julia.json"),
     ("boost", "Boost.Math", "C++", "boost.json"),
     ("gsl", "GSL", "C", "gsl.json"),
+    ("calc", "LibreOffice Calc", "Spreadsheet", "calc.json"),
     ("cstat", "Commons Statistics", "Java", "cstat.tsv"),
     ("math3", "Commons Math 3", "Java", "math3.tsv"),
     ("mathnet", "Math.NET Numerics", "C#", "mathnet.tsv"),

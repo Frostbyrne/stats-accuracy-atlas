@@ -19,5 +19,6 @@ JULIA=${JULIA:-$(command -v julia || echo ~/.local/julia/bin/julia)}
 [ -x runners/gsl/gsl_runner ] && runners/gsl/run.sh results/cases.tsv results/gsl.json &
 command -v Rscript >/dev/null && Rscript --vanilla runners/r/run.R cases.json results/r.json &
 [ -x "$JULIA" ] && JULIA="$JULIA" JULIA_NUM_THREADS=1 runners/julia/run.sh cases.json results/julia.json &
+command -v soffice >/dev/null && $PY runners/calc/run.py cases.json results/calc.json soffice &
 wait
 $PY versions.py results/versions.json
