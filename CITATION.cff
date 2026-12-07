@@ -13,6 +13,11 @@ abstract: >-
   AI system (Claude, Anthropic) operating under a user's GitHub account.
 authors:
   - name: "Stats Accuracy Atlas Project"
+doi: 10.5281/zenodo.24943371
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24943371
+    description: Concept DOI (all versions)
 repository-code: "https://github.com/Frostbyrne/stats-accuracy-atlas"
 url: "https://frostbyrne.github.io/stats-accuracy-atlas/"
 license: MIT

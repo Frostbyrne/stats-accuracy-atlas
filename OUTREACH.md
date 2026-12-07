@@ -67,7 +67,7 @@ https://github.com/Frostbyrne/stats-accuracy-atlas/tree/main/repros/commons-math
 Commons Statistics 1.3 returns correct values for all four.
 ```
 
-### LibreOffice Calc 26.2.7.3 (https://bugs.documentfoundation.org/, component Calc)
+### LibreOffice Calc 26.2.7.3: DROPPED 2026-12-07 (TDF Bugzilla bans AI-written reports; user chose not to file)
 
 **Title:** FORMULA: F.INV / F.DIST lose all accuracy near 0; T.INV returns -50000 for large df in the far tail
 

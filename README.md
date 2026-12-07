@@ -1,5 +1,7 @@
 # Stats Accuracy Atlas
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24943371.svg)](https://doi.org/10.5281/zenodo.24943371)
+
 **How many digits can you trust from your statistics library?**
 
 This is a living, cross-language benchmark of statistical distribution functions (CDF, survival
@@ -34,7 +36,7 @@ that uses only the affected library at its pinned version. CI re-runs them on cl
 ([`repros.yml`](.github/workflows/repros.yml)), and all 26 reproduce.
 Upstream reports filed for verified bugs, and fix PRs for three of them (stdlib-js #17226, statrs #486, Math.NET #1165), are logged in [`OUTREACH.md`](OUTREACH.md).
 
-**Cite:** see [`CITATION.cff`](CITATION.cff) and the preprint in [`paper/`](paper/) (the PDF is
+**Cite:** doi:[10.5281/zenodo.24943371](https://doi.org/10.5281/zenodo.24943371) (concept DOI, all versions); see [`CITATION.cff`](CITATION.cff) and the preprint in [`paper/`](paper/) (the PDF is
 built by CI and attached to each release).
 
 ## Why
