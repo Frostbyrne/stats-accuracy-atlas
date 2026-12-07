@@ -1,0 +1,9 @@
+
+=== gsl: 2766 evaluated, 103 with relerr > 1e-09
+  beta      ppf             n= 15  worst: params=[0.01, 0.01] x=1e-300 ref=0 got=ERR:inverse failed to converge (generic failure) rel=inf
+  chi2      ppf             n= 25  worst: params=[0.1] x=1e-300 ref=0 got=ERR:inverse failed to converge (generic failure) rel=inf
+  f         ppf             n= 19  worst: params=[1, 1] x=1e-300 ref=0 got=ERR:inverse failed to converge (generic failure) rel=inf
+  gamma     ppf             n= 27  worst: params=[0.01, 1] x=1e-300 ref=0 got=ERR:inverse failed to converge (generic failure) rel=inf
+  t         cdf             n=  2  worst: params=[0.5] x=-1.02849115631634e+199 ref=1e-100 got=0 rel=1
+  t         pdf             n=  1  worst: params=[0.5] x=-1.02849115631634e+199 ref=4.86149e-300 got=0 rel=1
+  t         ppf             n= 14  worst: params=[0.5] x=1e-100 ref=-1.02849e+199 got=ERR:inverse failed to converge (generic failure) rel=inf

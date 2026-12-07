@@ -24,3 +24,8 @@ repros/**/*.class
 repros/**/*.jar
 repros/run.log
 repros/**/out/
+runners/boost/boost_runner
+runners/gsl/gsl_runner
+runners/*/bad.json
+runners/julia/Manifest.toml
+paper/generated/

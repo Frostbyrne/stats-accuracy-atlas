@@ -9,12 +9,17 @@ import sys
 
 LIBS = [  # (key, display name, language, result file)
     ("scipy", "SciPy", "Python", "scipy.json"),
+    ("pystdlib", "Python stdlib (statistics, math)", "Python", "pystdlib.json"),
     ("stdlib", "stdlib-js", "JavaScript", "stdlib.json"),
     ("jstat", "jStat", "JavaScript", "jstat.json"),
     ("ss", "simple-statistics", "JavaScript", "ss.json"),
     ("statrs", "statrs", "Rust", "statrs.json"),
     ("gonum", "Gonum", "Go", "gonum.json"),
     ("gomath", "Go math (stdlib)", "Go", "gomath.json"),
+    ("r", "R (stats)", "R", "r.json"),
+    ("julia", "Distributions.jl", "Julia", "julia.json"),
+    ("boost", "Boost.Math", "C++", "boost.json"),
+    ("gsl", "GSL", "C", "gsl.json"),
     ("cstat", "Commons Statistics", "Java", "cstat.tsv"),
     ("math3", "Commons Math 3", "Java", "math3.tsv"),
     ("mathnet", "Math.NET Numerics", "C#", "mathnet.tsv"),

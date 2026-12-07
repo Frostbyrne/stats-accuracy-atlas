@@ -1,0 +1,421 @@
+% How Many Digits Can You Trust? -- Stats Accuracy Atlas preprint.
+% Build:  python paper/make_tables.py   (writes paper/generated/*.tex from site/data.json)
+%         cd paper && pdflatex atlas && bibtex atlas && pdflatex atlas && pdflatex atlas
+% Every number in the prose is a macro from generated/macros.tex. Do not type result numbers here.
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\input{generated/macros.tex}
+
+% Scale a box down to the line width only if it is wider than the line.
+\newsavebox{\fitbox}
+\newcommand{\fitwidth}[1]{%
+  \sbox{\fitbox}{#1}%
+  \ifdim\wd\fitbox>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\fitbox}}%
+  \else
+    \usebox{\fitbox}%
+  \fi}
+
+\title{How Many Digits Can You Trust?\\[0.3em]
+\large A Living Cross-Language Accuracy Benchmark of Statistical Distribution Functions}
+\author{Stats Accuracy Atlas Project\thanks{This work was designed and executed autonomously by an
+AI system, Claude (Anthropic), operating under a user's GitHub account. No human author is
+listed because no human designed the experiments, wrote the code, or wrote this text. See the
+Author and contribution statement at the end of the paper. Repository: \protect\RepoURL.}}
+\date{Data snapshot: \RunDate}
+
+\begin{document}
+\maketitle
+
+% =============================================================================================
+\begin{abstract}
+Statistical libraries return p-values, quantiles and densities as double-precision numbers, and
+users almost never check how many of those digits are correct. We present the Stats Accuracy
+Atlas, an open, continuously updated benchmark that compares \NLibs{} widely used libraries in
+\NLangs{} programming languages (\LangList) against references computed to \RefDigits{}
+significant digits with mpmath. The benchmark contains \NCases{} test cases covering \NDists{}
+distributions in \NParamSets{} parameterizations (cumulative distribution, survival function,
+density or mass, and quantile) and \NSpecialFns{} underlying special functions. Every input is an
+exactly representable double, and the reference is the true value for that double. Results are
+split into a \emph{core} tier of inputs that ordinary analyses produce (\NCoreCases{} cases) and
+an \emph{extreme} tier (\NExtremeCases{} cases). In the core tier, \NZeroWrongLibs{} libraries
+(\ZeroWrongLibs) return no result with relative error above \WarnTol, while the rate of such
+results in the other libraries ranges from \MinNonzeroWrongRate\% to \MaxWrongRate\%. Failures
+include infinities, NaNs and zeros at ordinary inputs, and quantiles that are wrong in every
+digit. The harness validates itself: the independent controls caught \NRefBugsDev{} reference
+bugs during development, and an independent re-derivation of the worst failure for each
+library and function confirmed \NConfirmed{} of \NClaims{} claims, attributed \NDocumented{} to
+limitations the libraries document themselves, and found \NMisattributed{} misattribution and
+\NWrongRefs{} wrong references. The benchmark re-runs every week against each library's latest
+release, so the published numbers track the libraries as they change.
+\end{abstract}
+
+% =============================================================================================
+\section{Introduction}
+
+A p-value is usually the last number computed before a decision is made: whether a clinical
+effect is reported, an A/B test is shipped, or a quality-control alarm is raised. Quantiles set
+confidence limits and critical values. Neither is ever checked by the person who uses it. If a
+library returns $0$ instead of $10^{-18}$ for an upper-tail probability, a multiple-testing
+correction silently changes; if it returns a quantile that is wrong in the sixth digit, an
+interval is too narrow; and if it returns \texttt{NaN} or $\infty$ for an ordinary input, the
+error propagates into a dashboard or a downstream fit without raising any exception.
+
+These errors are hard to see because floating-point arithmetic always returns \emph{some}
+number~\cite{goldberg1991,ieee754}, and the numbers look plausible. Assessing whether they are
+correct requires a reference that is known to be more accurate than the code under test, inputs
+chosen so that the comparison is meaningful, and a scoring rule that separates rounding noise
+from genuine failure~\cite{higham2002}.
+
+This paper describes the Stats Accuracy Atlas, which supplies all three for the distribution
+functions that statistical software is built on. Its contributions are:
+\begin{enumerate}
+\item a set of \NCases{} test vectors with \RefDigits-digit references at exactly representable
+  double inputs, published as plain JSON so any library can use them in its own tests;
+\item native runners that call each library through its public API, with parameterizations
+  normalized and missing functions skipped rather than emulated;
+\item a validation protocol for the harness itself, including positive controls and an
+  independent re-derivation of every headline claim;
+\item a living results page and history, re-generated weekly against the latest releases.
+\end{enumerate}
+The libraries in the current snapshot are listed below (versions as of \RunDate).
+\input{generated/libraries.tex}
+
+% =============================================================================================
+\section{Related work}
+
+Benchmarking the numerical reliability of statistical software has a long history.
+McCullough~\cite{mccullough1998,mccullough1999} proposed an intermediate-level methodology that
+tests estimation, random number generation and statistical distributions, the last against
+specialized high-accuracy reference software. Kn\"usel~\cite{knusel1998} showed that the
+statistical distribution functions of Microsoft Excel~97 were unreliable in the tails, and
+McCullough and Wilson~\cite{mcculloughwilson1999} examined Excel~97's procedures more broadly.
+A decade later, McCullough and Heiser~\cite{mcculloughheiser2008} and
+Yalta~\cite{yalta2008} found that Excel~2007 still failed distribution tests, with several inverse
+and discrete distributions returning results with no correct digits. Keeling and
+Pavur~\cite{keelingpavur2007} compared nine statistical packages, and Almiron et
+al.~\cite{almiron2010} assessed the numerical accuracy of five spreadsheets across platforms.
+
+These studies share two features that the present work changes. First, they are snapshots: each
+assessed specific versions at one point in time, and the software has since moved on. Second,
+they focused on spreadsheets and commercial statistics packages. Today, a large share of
+statistical computation happens in general-purpose open-source libraries embedded in
+applications (Python, JavaScript, Rust, Go, the JVM and .NET), which have received far less
+systematic scrutiny. Library authors do test their own code, often thoroughly (for example,
+SciPy~\cite{virtanen2020} and Boost.Math~\cite{boostmath} document accuracy testing), but these
+tests use each project's own references and conventions and cannot be compared across libraries.
+The Atlas applies one set of references and one scoring rule to all of them and keeps the
+comparison current.
+
+% =============================================================================================
+\section{Reference computation}
+\label{sec:ref}
+
+\paragraph{Arbitrary precision.}
+All references are computed with mpmath~\cite{mpmath} at a working precision of \RefDigits{}
+significant decimal digits. Distribution functions are expressed through the regularized
+incomplete gamma and beta functions and the complementary error function~\cite{dlmf}, and each
+tail is computed directly rather than as one minus the other: the lower and upper tail of every
+distribution are evaluated by separate formulas without cancellation. Where a formula requires
+$1-x$ for very small $x$ (the beta survival function with $x$ near $10^{-70}$, for instance),
+the working precision is raised by the binary exponent of $x$ so that $1-x$ is exact.
+
+\paragraph{Exact-double inputs.}
+A recurring flaw of accuracy tests is to compare a library's output at a rounded input against
+the true value at the unrounded input. The difference between the two can exceed the error being
+measured. The Atlas avoids this. For each continuous distribution and parameter set, quantile
+points are solved to \RefDigits{} digits for a grid of \NPGrid{} probabilities from \PGridMin{}
+to $1-\PGridMaxGap$, by bisection on the logarithm of the tail probability (and, for positive
+supports, on $\log x$, so that the search spans hundreds of decades). Each solution is rounded to
+the nearest double $x$, and the cumulative distribution, survival function and density are then
+\emph{recomputed at that exact double}. Every library therefore receives exactly representable
+inputs and is compared with the true answer for those inputs. Discrete distributions use integer
+points spread around the mean, out to many standard deviations in both tails. Medians of
+symmetric distributions are set exactly. Special functions have their own argument grids.
+
+\paragraph{Coverage.}
+The \NCases{} cases cover \NContDists{} continuous and \NDiscDists{} discrete distributions in
+\NParamSets{} parameter sets, including extreme shapes (heavy-tailed $t$ with fewer than one
+degree of freedom, gamma and beta shapes far below one, and shapes in the thousands), plus
+\NSpecialCases{} cases for \NSpecialFns{} special functions (error function and its inverses,
+log-gamma and gamma, regularized incomplete gamma and beta, and log-beta). In total there are
+\NGroups{} (distribution, function) groups. Parameterizations are canonical (gamma uses shape and
+\emph{scale}; $t$ is the standard $t$ with $\nu$ degrees of freedom) and each runner converts to
+its library's convention.
+
+\paragraph{Scoring.}
+The score of a result is its relative error with respect to the reference. A result is
+\emph{good} if the relative error is at most \GoodTol{} (at least \GoodDigits{} correct digits),
+\emph{degraded} if it is at most \WarnTol{} (at least \WarnDigits{} digits), and \emph{wrong}
+otherwise, including \texttt{NaN}, infinities and exceptions. ``Correct digits'' is
+$-\log_{10}$ of the relative error, capped at 17.
+
+\paragraph{Tiers.}
+The \emph{core} tier contains results of at least \CoreResultMin, arguments of at most
+\CoreArgMax, and quantiles at probabilities $p$ with $\CorePMin \le p \le 1-\CoreUpperGap$.
+Everything else is in the \emph{extreme} tier, which is reported separately. The upper bound on
+$p$ is discussed in Section~\ref{sec:disc}: a quantile at $p$ very close to one is ill-conditioned
+as a function of a double $p$, and libraries provide inverse survival functions for that case.
+
+\paragraph{Fairness rules.}
+Each library is called through its own public API in its own language. A function a library does
+not provide is skipped, not penalized. In particular, survival functions are never emulated as
+$1-\mathrm{cdf}$; Section~\ref{sec:disc} discusses what this means for users of libraries that
+lack them.
+
+% =============================================================================================
+\section{Validation of the harness}
+
+A benchmark that reports other people's bugs must first rule out its own. We used three
+mechanisms.
+
+\paragraph{Positive controls.}
+Two mature libraries serve as controls: SciPy~\cite{virtanen2020} and Apache Commons Statistics,
+which are developed independently of each other and of the harness. In this snapshot they return
+\LibScipyCoreBad{} and \LibCstatCoreBad{} wrong results, respectively, in the core tier, with
+median accuracies of \LibScipyMedianDigits{} and \LibCstatMedianDigits{} correct digits. A wrong
+reference or a parameterization mistake in the harness would show up as a failure in both
+controls at the same case; zero failures in two independent controls is strong evidence that the
+references and conversions are right.
+
+\paragraph{Reference bugs caught by the controls.}
+During development the controls caught \NRefBugsDev{} genuine reference bugs, all fixed before
+publication: rounding of $1-x$ at the working precision for beta distributions with $x$ near
+$10^{-70}$ (now computed exactly, as described in Section~\ref{sec:ref}); medians of symmetric
+distributions that were solved numerically instead of set exactly; and log-gamma cases at
+negative arguments, where several libraries do not define the function and the reference
+convention was ambiguous.
+
+\paragraph{Independent verification.}
+Before publication, the worst failing core-tier case for every (library, function) pair, a total
+of \NClaims{} claims across \NClaimLibs{} libraries, was re-checked by a separate agent that had
+no access to the harness's reference code. For each claim it computed the true value with its
+own mpmath formulas at \VerifDigits{} digits and cross-checked against SciPy, reproduced the
+library output with a freshly written minimal program in the library's own language (re-deriving
+each constructor's parameterization), and checked the library's documentation and source for
+documented limitations. The outcome was \NConfirmed{} confirmed, \NDocumented{} documented
+limitations, \NNotReproduced{} not reproduced, and \NWrongRefs{} wrong references.
+
+The claim that was not reproduced was a \emph{misattribution}, and it is instructive. The Go
+runner had called the Go standard library's \texttt{math.Erfcinv} (and related functions) while
+labelling the results as Gonum, which does not provide that function. The failure was real, but it
+belonged to a different library. The Go standard library is now scored as a separate library, and
+its failure appears in Table~\ref{tab:failures} under its own name. The verification therefore
+changed which library a failure was charged to, but not any reference value.
+
+% =============================================================================================
+\section{Results}
+
+Table~\ref{tab:summary} summarizes the core tier per library, sorted by the share of wrong
+results. Across all libraries, \NCoreEvaluations{} core-tier results were scored (\NEvaluations{}
+including the extreme tier), of which \NCoreWrongTotal{} were wrong and \NCoreDegradedTotal{}
+degraded. Coverage differs: \FullCoverageLibs{} implement every core case, while other libraries
+provide only some distributions or functions, and their percentages refer to the cases they do
+provide.
+
+\begin{table}[tbp]
+\centering
+\caption{Core-tier summary per library (snapshot \RunDate). \emph{Good}: relative error at most
+\GoodTol; \emph{Degr.}: at most \WarnTol; \emph{Wrong}: larger, or NaN, infinite or an exception.
+\emph{Med.\ dig.}: median number of correct digits over the core cases the library provides.}
+\label{tab:summary}
+\small
+\fitwidth{\input{generated/summary.tex}}
+\end{table}
+
+\paragraph{Clean libraries.}
+In this snapshot \ZeroWrongLibs{} return no wrong core-tier result; their median accuracies
+are listed in Table~\ref{tab:summary}. The library with the highest share of wrong results is
+\MaxWrongRateLib{} (\MaxWrongRate\%), and the lowest non-zero share is \MinNonzeroWrongRateLib{}
+(\MinNonzeroWrongRate\%).
+
+\paragraph{Failures at ordinary inputs.}
+Table~\ref{tab:failures} lists the worst core-tier failures, up to \HeadlinePerLib{} per library
+from different functions, and Table~\ref{tab:heatmap} shows the minimum number of correct digits
+for every function and library. In the current snapshot several patterns recur. Densities
+return $\infty$ or \texttt{NaN} for large degrees of freedom or far into a tail, where the true
+value is small but representable. Discrete distributions return \texttt{NaN} for moderately large
+counts, which suggests overflow of intermediate factorials or powers. Cumulative probabilities
+for very small shapes are returned as exactly zero where the true value is far from zero. Normal quantiles at small $p$ return
+$-\infty$ when computed as $\mathrm{erf}^{-1}(2p-1)$, because $2p-1$ rounds to $-1$; tail-specific
+approximations such as AS~241~\cite{wichura1988}, which work with $\sqrt{-\log p}$, do not
+suffer this cancellation.
+
+\paragraph{Shared root causes.}
+Several failures can share one cause, so counts of wrong results should not be read as counts
+of bugs. Groups whose failures are already reported upstream are marked $^\ddagger$ in the
+tables. \KnownIssueText
+
+\begin{table}[tbp]
+\centering
+\caption{Headline core-tier failures, up to \HeadlinePerLib{} per library from distinct
+functions, worst first. \emph{Ver.}: $\checkmark$ confirmed by the independent verification;
+\emph{doc.} a limitation the library documents. A blank means the case was not among the
+verified claims; the Go standard library row is the case that verification found misattributed
+to Gonum, now scored under the correct library. $^\dagger$: limitation documented by the library.
+$^\ddagger$: known upstream issue.}
+\label{tab:failures}
+\footnotesize
+\fitwidth{\input{generated/failures.tex}}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Minimum number of correct digits over the core-tier cases of each function, per library
+(snapshot \RunDate). Green: at least \GoodDigits{} digits; yellow: at least \WarnDigits; red:
+fewer. ``--'': function not provided by the library (not penalized); ``e'': only extreme-tier
+cases for this function. $^\dagger$: limitation documented by the library. $^\ddagger$: known
+upstream issue. Because each cell is a minimum, one bad case colours the whole cell.}
+\label{tab:heatmap}
+\scriptsize
+\fitwidth{\input{generated/heatmap.tex}}
+\end{table}
+
+\paragraph{Extreme tier.}
+The extreme tier (tail probabilities below \CoreResultMin, quantiles at $p<\CorePMin$ or
+within \CoreUpperGap{} of one, and huge or tiny arguments) is reported separately, because full
+relative accuracy there is beyond what many libraries attempt. Over all libraries, \NExtremeGoodTotal{} of
+\NExtremeEvaluations{} extreme-tier results are good. These numbers are given for completeness
+and are not used in rankings.
+
+% =============================================================================================
+\section{Discussion}
+\label{sec:disc}
+
+\paragraph{Documented limitations versus bugs.}
+Not every wrong number is a hidden bug. In the current snapshot \NDocLimitGroups{} (library,
+function) groups in \NDocLimitLibs{} libraries (\DocLimitLibs) fail in ways the library
+documents itself. Examples are a normal CDF implemented as a four-decimal lookup table and
+error functions documented as approximations, inverse CDFs computed by a root finder with a
+documented default \emph{absolute} tolerance (which cannot deliver relative accuracy for
+quantiles near zero), and inverse CDFs carrying an explicit warning that they are ``slow and
+unreliable''. We still score these as wrong, because users receive wrong numbers, and many
+users never read the caveat; but we mark them ($^\dagger$) and quote the library's own words on
+the results page so that nobody mistakes them for undiscovered defects. A practical consequence
+is that some of these failures are fixable by the user, for example by passing a tighter solver
+tolerance.
+
+\paragraph{The $1-\mathrm{cdf}$ limitation.}
+\NNoSfLibs{} of the libraries (\NoSfLibs) offer distribution functions but no survival function.
+A user of such a library who needs an upper-tail p-value must compute $1-F(x)$. Because doubles
+near one are spaced $2^{-53}\approx1.1\times10^{-16}$ apart, $1-F(x)$ has no correct digits once
+the true tail probability is below about that spacing and loses digits well before. Concretely, a
+genome-wide or particle-physics significance threshold cannot be computed this way at all. The
+Atlas does not emulate survival functions, so this limitation does not appear as failures in the
+tables; it appears as missing cells. It is nevertheless a real accuracy limitation of those APIs,
+and it is invisible to a user who does not know to look for it.
+
+\paragraph{Ill-conditioned upper quantiles.}
+The inverse problem has the mirror-image difficulty. A double $p$ close to one determines the
+tail probability $1-p$ only to an absolute precision of about $1.1\times10^{-16}$, so the
+relative uncertainty in $1-p$ is about $1.1\times10^{-16}/(1-p)$. For $1-p=\CoreUpperGap$ that
+already limits the attainable accuracy to roughly \UpperGapDigits{} digits, and at
+$1-p=\PGridMaxGap$ to about \PGridMaxGapDigits. A quantile function that is \emph{exactly} right for the double $p$
+it receives may therefore disagree with what the user intended, and different correct
+algorithms disagree with each other. We therefore place the \NUpperPpf{} quantile cases with
+$1-p$ below \CoreUpperGap{} in the extreme tier. Users who need upper-tail quantiles should pass
+the tail probability itself to an inverse survival function where the library provides one.
+
+\paragraph{Implications for library choice.}
+For a user choosing a library, three questions matter more than the median accuracy, which is
+similar for most libraries: does the library provide survival and inverse survival functions;
+does it stay finite and accurate for the parameter ranges the application will use (large
+degrees of freedom, small shapes, large counts); and are its quantiles accurate in relative terms
+near zero. Tables~\ref{tab:summary}--\ref{tab:heatmap} answer these per function. Where two
+libraries are available in the same ecosystem, the differences can be large. On the JVM, for
+example, Commons Statistics returns \LibCstatCoreBad{} wrong core-tier results
+(\LibCstatCoreBadPct\%) against \LibMathThreeCoreBad{} (\LibMathThreeCoreBadPct\%) for
+Commons Math~3; in JavaScript, the shares are \LibStdlibCoreBadPct\% for stdlib-js,
+\LibJstatCoreBadPct\% for jStat and \LibSsCoreBadPct\% for simple-statistics, over the cases
+each provides. Because the results are
+regenerated weekly, readers should consult the live page for the current state rather than this
+snapshot.
+
+% =============================================================================================
+\section{Limitations and threats to validity}
+
+\begin{itemize}
+\item \textbf{Case selection.} The test points are a deliberate but finite grid: quantile points
+  of chosen parameter sets, plus special-function grids. A library can fail between grid points
+  or for parameter sets we did not include, and can also be favoured by them. The minimum-digit
+  table in particular is sensitive to the single worst case.
+\item \textbf{Reference correctness.} The references rest on mpmath and on our formulas. The
+  positive controls and the independent verification reduce this risk but cannot eliminate it,
+  and the verification re-derived only the worst failure per (library, function), not every
+  case. We invite reports of suspected wrong references by case identifier.
+\item \textbf{Tier boundaries and thresholds.} The tier boundaries (\CoreResultMin, \CoreArgMax,
+  \CoreUpperGap) and the scoring thresholds (\GoodTol, \WarnTol) are judgment calls. Different
+  choices would move cases between tiers and grades, although the most serious failures
+  (infinities, NaNs, zeros, quantiles with no correct digits) are wrong under any reasonable
+  choice.
+\item \textbf{Relative error only.} Relative error is the natural measure for probabilities and
+  quantiles near zero, but it is harsh for quantities near zero that users treat on an absolute
+  scale, such as an approximate error function at tiny arguments. Such cases are typically the
+  documented limitations above.
+\item \textbf{API surface and coverage.} Each library is called through one API path chosen by
+  us. A library may offer a more accurate alternative (a different function, a tolerance
+  argument, a log-space variant) that we did not use. Libraries also differ in how many cases they
+  cover, so their percentages are not computed over the same denominator.
+\item \textbf{Parameterization conversions.} Each runner converts canonical parameters to its
+  library's convention (for example, rate versus scale). The independent verification re-derived
+  these conversions for the failing cases; for passing cases, a conversion error would almost
+  certainly produce failures, but we cannot exclude compensating errors.
+\item \textbf{Platform.} Results are produced on one CI platform (Linux, x86-64). Libraries that
+  use platform math libraries may give slightly different results elsewhere.
+\item \textbf{Snapshot versus live results.} The numbers in this paper are a snapshot dated
+  \RunDate. Libraries change; the live page and history file are authoritative.
+\end{itemize}
+
+% =============================================================================================
+\section{A living benchmark}
+
+The Atlas is designed to stay current without manual effort. A scheduled continuous-integration
+workflow runs every Monday: it installs the latest release of every library, rebuilds the
+runners, scores all cases, regenerates the results page, and appends one line per run with
+versions and scores to a history file. Fixes therefore show up, and regressions surface, within a
+week of a release. At the time of this snapshot the history contains \NHistoryRuns{} run(s) on
+\NHistoryDates{} date(s), from \HistoryFirst{} to \HistoryLast.
+
+The paper itself is generated in the same spirit. All numbers and tables in this document are
+produced by a script from the same results file that drives the web page, so a new version of the
+paper can be compiled after any run, and libraries can be added without editing the text. Adding a
+library requires only a runner that reads the case file and writes one value per case identifier.
+
+% =============================================================================================
+\section{Availability}
+
+All code, test vectors, references, raw results, the independent verification record and this
+paper are available under the MIT license at \RepoURL. The interactive results page, including a
+failure explorer that gives a copy-pasteable reproduction in each library's own language, is at
+\url{https://frostbyrne.github.io/stats-accuracy-atlas/}. The test vectors are a single JSON file
+in which each case gives the distribution, parameters, function, input and reference value; they
+can be used directly in any library's test suite without the harness. The project measures and
+publishes; it does not file issues or pull requests with the libraries it measures.
+
+% =============================================================================================
+\section*{Author and contribution statement}
+
+This work was designed and executed autonomously by an AI system, Claude, developed by
+Anthropic, operating under a user's GitHub account. The AI system chose the libraries and test
+design, wrote the reference code, the runners in every language, the scoring and the web page,
+ran the independent verification as a separate agent without access to the reference code, and
+wrote this paper. No human author is listed, because attributing authorship to a person who did
+not do the work would be inaccurate; the author line names the project instead. All results are
+reproducible from the public repository, and errors should be reported there.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,11 @@
+
+=== julia: 2784 evaluated, 50 with relerr > 1e-09
+  beta      ppf             n=  2  worst: params=[0.01, 0.01] x=0.001 ref=1.24726e-270 got=2.922181216979511e-156 rel=2.3e+114
+  f         cdf             n=  1  worst: params=[0.5, 0.7] x=2.1276209499711308e+16 ref=0.999999 got=1.0 rel=1e-06
+  f         ppf             n=  2  worst: params=[2, 50] x=1e-300 ref=1e-300 got=7.969905795080167e-167 rel=8e+133
+  f         sf              n=  8  worst: params=[1, 1] x=4.052846675025408e+19 ref=1e-10 got=0.0 rel=1
+  gamma     ppf             n=  1  worst: params=[1000, 1] x=1e-300 ref=233.928 got=309.89636705348784 rel=0.32
+  t         cdf             n= 21  worst: params=[0.5] x=-1.02849115631634e+199 ref=1e-100 got=0.0 rel=1
+  t         pdf             n=  1  worst: params=[0.5] x=-1.02849115631634e+199 ref=4.86149e-300 got=0.0 rel=1
+  t         ppf             n=  4  worst: params=[0.5] x=1e-100 ref=-1.02849e+199 got=-1.0646874133767171e+77 rel=1
+  t         sf              n= 10  worst: params=[0.5] x=102849115625.71901 ref=1e-06 got=0.0 rel=1

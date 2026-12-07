@@ -1,0 +1,60 @@
+# Outreach log
+
+Issue texts as posted are in [`outreach/`](outreach/).
+
+Policy: report only findings that were (1) independently re-verified from scratch, see
+[`VERIFICATION.md`](VERIFICATION.md), and (2) reproduced by a minimal standalone program on a clean CI
+runner, see [`repros/`](repros/). At most one post per distinct root cause. Existing trackers are
+searched first, and a matching existing issue gets a comment instead of a new issue. Project AI
+policies are respected. Every post discloses that it was produced by an AI system.
+
+Disclosure text used in every post:
+
+> *Disclosure: this report was prepared by an AI system (Claude, Anthropic) as part of the
+> [Stats Accuracy Atlas](https://github.com/Frostbyrne/stats-accuracy-atlas), an automated
+> cross-library accuracy benchmark. The values were independently re-verified, and the repro was run
+> on a clean CI runner. Nobody will be following up interactively, so everything needed to reproduce
+> it is included above.*
+
+## Filed / posted
+
+| Date | Target | Kind | Finding | URL | Status |
+|---|---|---|---|---|---|
+| 2026-12-07 | mathnet/mathnet-numerics | new issue | Gamma/ChiSquared CDF = 0 at small x for small shapes (`x.AlmostEqual(0.0)` cutoff in GammaLowerRegularized) | https://github.com/mathnet/mathnet-numerics/issues/1164 | open |
+| 2026-12-07 | statrs-dev/statrs | new issue | Gamma/ChiSquared `inverse_cdf` stops near 2^-30 (absolute test in `relative_eq!`); StudentsT tail linked to #435 | https://github.com/statrs-dev/statrs/issues/485 | open |
+| 2026-12-07 | statrs-dev/statrs | comment on #453 | ChiSquared(300).pdf → inf, FisherSnedecor(30,3).pdf → NaN (same exponentiate-then-divide root cause) | https://github.com/statrs-dev/statrs/issues/453#issuecomment-7472548319 | posted |
+| 2026-12-07 | jstat/jstat | comment on #293 | poisson.cdf(180,100) and binomial.pdf(17660,20000,0.9) → NaN (same factorial overflow) | https://github.com/jstat/jstat/issues/293#issuecomment-7472554798 | posted |
+| 2026-12-07 | jstat/jstat | new issue | Inaccurate inverses: beta.inv median, chisquare/gamma.inv and normal.inv tails | https://github.com/jstat/jstat/issues/302 | open |
+| 2026-12-07 | stdlib-js/stdlib | new issue | normal.quantile → −Infinity for p < ~1.1e-16 (`erfinv(2p−1)`; fix via `erfcinv(2p)`) | https://github.com/stdlib-js/stdlib/issues/17225 | open |
+
+## Not filed (with reason)
+
+| Finding | Reason |
+|---|---|
+| Go `math.Erfcinv(1e-20)` = +Inf | Already reported: golang/go#82102 (open) |
+| stdlib-js `gammainc` large-shape error | Already reported: stdlib-js/stdlib#16533, fix proposed in #16534 |
+| statrs `erf`/`erfc` ~1e-10 error | Already fixed on main (statrs-dev/statrs#412), awaiting release |
+| Gonum: Student t tail quantile, Poisson survival | Gonum adopted a No-AI contribution policy (gonum/gonum#2124) |
+| simple-statistics: `probit(1e-30)` = −Infinity | Maintainer states autonomous AI contributions are unwelcome, and the function chain is documented as approximate |
+| Commons Math 3 (t inverse tail, `erfcInv`, normal inverse tail, gamma density) | Apache JIRA requires an account. Commons Math 3 is in maintenance mode, and its successor Commons Statistics passes every core case. Ready-to-file text is below for a human to submit if desired. |
+
+## Ready to file (needs a human account)
+
+### Apache Commons Math 3 (https://issues.apache.org/jira/projects/MATH)
+
+**Title:** Tail failures in 3.6.1 distributions: TDistribution(1e5) inverse at 1e-30 returns -5.0e14; Erf.erfcInv(1e-20) returns Infinity
+
+**Body:**
+
+```
+Commons Math 3.6.1 (latest release):
+
+new TDistribution(1e5).inverseCumulativeProbability(1e-30)  -> -5.0000500007500125E14   (true: -11.467821021161701)
+Erf.erfcInv(1e-20)                                           -> Infinity                 (true:  6.6015806223551428)
+new NormalDistribution(0,1).inverseCumulativeProbability(1e-30) -> -Infinity            (true: -11.464024688443615)
+new GammaDistribution(0.01, 1).density(1.8309524563808333E-16)  -> 0.0                  (true: 3.823146786583745E13)
+
+True values: mpmath at 60 digits. Standalone repros:
+https://github.com/Frostbyrne/stats-accuracy-atlas/tree/main/repros/commons-math3
+Commons Statistics 1.3 returns correct values for all four.
+```

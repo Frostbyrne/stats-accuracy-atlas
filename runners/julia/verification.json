@@ -1,0 +1,103 @@
+{
+ "verifier": "independent; truth via mpmath dps=80 regularized incomplete beta (t lower tail = I_{nu/(nu+x^2)}(nu/2,1/2)/2; F sf = I_{d2/(d2+d1 x)}(d2/2,d1/2)), cross-checked with closed forms for t(1) and F(1,1); reproduction via own Julia script /tmp/atlas-verify-julia/v.jl",
+ "versions": "Distributions 0.25.136 / SpecialFunctions 2.9.2 / StatsFuns 2.3.1 / Julia 1.13.4",
+ "root_cause": "StatsFuns 2.3.1 fdist{cdf,ccdf} forms u = r>1 ? inv(1+inv(r)) : r/(1+r) with r=nu1*x/nu2 and then calls beta_inc(nu1/2,nu2/2,u); the upper-tail complement 1-u is never formed directly, so for large r it is lost to rounding (relative error ~ r*eps, and exactly 0 once r > ~2^53 rounds u to 1.0). tdistcdf(nu,x<0) = fdistccdf(1,nu,x^2)/2 inherits this. Passing the complement directly is accurate: beta_inc(nu2/2,nu1/2,nu2/(nu2+nu1*x)) reproduces the mpmath value to ~1e-16 (checked for 300, 274, 1547). No documented tail-accuracy limitation in Distributions/StatsFuns docstrings or source for cdf/ccdf; params and x are inside the documented support.",
+ "items": [
+  {
+   "id": 300,
+   "call": "cdf(TDist(1.0), -3183098861.837907)",
+   "truth": "9.9999999999999996161e-11",
+   "reproduced_value": "0.0",
+   "verdict": "CONFIRMED",
+   "note": "Truth = atan(1/|x|)/pi (Cauchy closed form) = I_z(1/2,1/2)/2, agree. cdf(Cauchy(),x) in the same library gives 9.99999528e-11 and beta_inc(0.5,0.5,1/(1+x^2))[1]/2 gives 1e-10, so the zero is avoidable. x^2/(1+x^2) rounds to 1.0."
+  },
+  {
+   "id": 274,
+   "call": "ccdf(TDist(0.5), 102849115625.71901)",
+   "truth": "1.0000000000287556765e-6",
+   "reproduced_value": "0.0",
+   "verdict": "CONFIRMED",
+   "note": "Total loss: r = x^2/0.5 ~ 2e22, u rounds to 1. beta_inc(0.25,0.5,0.5/(0.5+x^2))[1]/2 = 1.0000000000287559e-6 in-library."
+  },
+  {
+   "id": 1547,
+   "call": "ccdf(FDist(1.0, 1.0), 4.052846675025408e19)",
+   "truth": "1.0000000827403710144e-10",
+   "reproduced_value": "0.0",
+   "verdict": "CONFIRMED",
+   "note": "Truth also = 1-2/pi*atan(sqrt(x)) closed form for F(1,1). beta_inc(0.5,0.5,1/(1+x))[1] = 1.000000082740371e-10 in-library. exp(logccdf(...)) also 0."
+  },
+  {
+   "id": 1899,
+   "call": "ccdf(FDist(0.5, 0.7), 2.1276209499711308e16)",
+   "truth": "1.0000000000287556674e-6",
+   "reproduced_value": "0.0",
+   "verdict": "CONFIRMED",
+   "note": "r = 0.5x/0.7 ~ 1.5e16 > 2^53, u rounds to 1.0, beta_inc upper = 0."
+  },
+  {
+   "id": 363,
+   "call": "cdf(TDist(2.5), -876543788227.9991)",
+   "truth": "1.000000000000000141e-30",
+   "reproduced_value": "0.0",
+   "verdict": "CONFIRMED",
+   "note": "r = x^2/2.5 ~ 3e23; total loss."
+  },
+  {
+   "id": 233,
+   "call": "cdf(TDist(0.5), -102849115631.63402)",
+   "truth": "9.9999999999999991852e-7",
+   "reproduced_value": "0.0",
+   "verdict": "CONFIRMED",
+   "note": "Same mechanism as 274."
+  },
+  {
+   "id": 353,
+   "call": "ccdf(TDist(1.0), 31856450773459.215)",
+   "truth": "9.9920072216264088179e-15",
+   "reproduced_value": "0.0",
+   "verdict": "CONFIRMED",
+   "note": "Cauchy closed form agrees with I_z route. Total loss."
+  },
+  {
+   "id": 367,
+   "call": "cdf(TDist(2.5), -876543.78822689)",
+   "truth": "1.0000000000000000351e-15",
+   "reproduced_value": "1.0000104675722914e-15",
+   "verdict": "CONFIRMED",
+   "note": "rel err 1.05e-5 (r ~ 3e11, ~r*eps). Partial cancellation, same root cause."
+  },
+  {
+   "id": 1543,
+   "call": "ccdf(FDist(1.0, 1.0), 405284734545.376)",
+   "truth": "1.0000000000287556384e-6",
+   "reproduced_value": "9.999916003690194e-7",
+   "verdict": "CONFIRMED",
+   "note": "rel err 8.4e-6; matches F(1,1) closed form truth. Partial cancellation."
+  },
+  {
+   "id": 304,
+   "call": "cdf(TDist(1.0), -318309.8861827435)",
+   "truth": "1.0000000000000000002e-6",
+   "reproduced_value": "1.0000028493125668e-6",
+   "verdict": "CONFIRMED",
+   "note": "rel err 2.85e-6; Cauchy closed form truth. Partial cancellation (r ~ 1e11)."
+  },
+  {
+   "id": 1898,
+   "call": "cdf(FDist(0.5, 0.7), 2.1276209499711308e16)",
+   "truth": "0.99999899999999997124",
+   "reproduced_value": "1.0",
+   "verdict": "CONFIRMED",
+   "note": "rel err 1.0e-6: u rounds to 1.0 so beta_inc lower returns exactly 1. Same root cause as 1899; the cdf here is representable (0.999999) so returning 1.0 exceeds the 1e-8 threshold."
+  },
+  {
+   "id": 1767,
+   "call": "ccdf(FDist(30.0, 3.0), 2.7183995614276676e9)",
+   "truth": "9.992007221626410164e-15",
+   "reproduced_value": "9.992007588399395e-15",
+   "verdict": "CONFIRMED",
+   "note": "rel err 3.67e-8 (r = 10*x ~ 2.7e10, r*eps ~ 3e-6 bound; observed smaller). Exceeds 1e-8, marginal but same root cause."
+  }
+ ]
+}

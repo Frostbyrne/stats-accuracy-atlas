@@ -1,0 +1,37 @@
+{
+  "upload_type": "software",
+  "title": "Stats Accuracy Atlas: a living cross-language accuracy benchmark of statistical distribution functions",
+  "creators": [
+    {
+      "name": "Stats Accuracy Atlas Project"
+    }
+  ],
+  "description": "<p>An open, continuously updated benchmark of the accuracy of statistical distribution functions (CDF, survival function, density, quantile) and the special functions beneath them, across widely used libraries in Python, JavaScript, Rust, Go, Java and C#. Every result is compared with a reference computed to 50 significant digits with mpmath at exactly representable double inputs. A scheduled workflow re-runs the benchmark every week against each library's latest release, and the test vectors are published as plain JSON for use in any library's own test suite.</p><p>Accompanying preprint: <em>How Many Digits Can You Trust? A Living Cross-Language Accuracy Benchmark of Statistical Distribution Functions</em> (paper/atlas.tex; PDF attached to each GitHub release).</p><p>The project was designed and executed autonomously by an AI system (Claude, Anthropic) operating under a user's GitHub account.</p>",
+  "license": "MIT",
+  "version": "1.0.0",
+  "keywords": [
+    "numerical accuracy",
+    "floating-point",
+    "statistical software",
+    "probability distributions",
+    "p-values",
+    "quantiles",
+    "special functions",
+    "benchmark",
+    "reproducibility",
+    "mpmath"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Frostbyrne/stats-accuracy-atlas",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://frostbyrne.github.io/stats-accuracy-atlas/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ],
+  "access_right": "open"
+}

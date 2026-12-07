@@ -5,16 +5,15 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["runners/**", "analyze.py", "site/**", "cases.json", ".github/workflows/**"]
+    paths: ["runners/**", "analyze.py", "run_all.sh", "build.sh", "versions.py", "site/**", "cases.json", ".github/workflows/weekly.yml"]
 permissions:
   contents: write
   pages: write
   id-token: write
-concurrency: { group: pages, cancel-in-progress: false }
+concurrency: { group: weekly-${{ github.ref }}, cancel-in-progress: true }
 jobs:
-  run:
+  bench:
     runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -27,11 +26,32 @@ jobs:
         with: { distribution: temurin, java-version: "21" }
       - uses: actions/setup-dotnet@v6
         with: { dotnet-version: "10.0.x" }
+      - uses: r-lib/actions/setup-r@v2
+        with: { r-version: release, use-public-rspm: true }
+      - uses: julia-actions/setup-julia@v2
+        with: { version: "1" }
+      - uses: julia-actions/cache@v2
+      - name: Latest Boost release headers (Boost.Math is header-only)
+        run: |
+          V=$(curl -fsSL https://api.github.com/repos/boostorg/boost/releases/latest | python -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].removeprefix("boost-"))')
+          U=${V//./_}
+          curl -fsSL "https://archives.boost.io/release/${V}/source/boost_${U}.tar.bz2" -o /tmp/boost.tar.bz2
+          tar -xjf /tmp/boost.tar.bz2 -C "$RUNNER_TEMP" "boost_${U}/boost"
+          echo "BOOST_INCLUDE=$RUNNER_TEMP/boost_${U}" >> "$GITHUB_ENV"
+      - name: Latest GSL release (built from source)
+        run: |
+          curl -fsSL https://ftp.gnu.org/gnu/gsl/gsl-latest.tar.gz -o /tmp/gsl.tar.gz
+          mkdir -p /tmp/gsl-src && tar -xzf /tmp/gsl.tar.gz -C /tmp/gsl-src --strip-components=1
+          cd /tmp/gsl-src && ./configure --prefix="$HOME/.local" --disable-static -q && make -j2 -s && make install -s
+          echo "PKG_CONFIG_PATH=$HOME/.local/lib/pkgconfig" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$HOME/.local/lib" >> "$GITHUB_ENV"
       - name: Install latest library releases and build runners
+        env: { JULIA_NUM_THREADS: "1" }
         run: |
           pip install -q --upgrade scipy numpy
           ./build.sh --latest
       - name: Run benchmark
+        env: { JULIA_NUM_THREADS: "1" }
         run: |
           PY=python JAVA=java ./run_all.sh
           RUN_DATE=$(date -u +%Y-%m-%d) REPO_URL="${{ github.server_url }}/${{ github.repository }}" \
@@ -43,8 +63,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/data.json history.jsonl
-          git diff --cached --quiet || git commit -m "weekly run $(date -u +%Y-%m-%d)" && git push || true
+          git diff --cached --quiet || { git commit -m "weekly run $(date -u +%Y-%m-%d)" && git pull --rebase -q && git push; } || true
       - uses: actions/upload-pages-artifact@v5
         with: { path: site }
+  deploy:
+    needs: bench
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5

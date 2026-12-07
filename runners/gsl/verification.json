@@ -1,0 +1,103 @@
+{
+ "library": "GSL 2.8",
+ "verifier": "independent",
+ "summary": "12/12 values reproduced exactly with an independent C program against system GSL 2.8. All 12 harness references agree with my own mpmath truths to more than 15 digits, so no REFERENCE-WRONG or HARNESS-ERROR. 1877 is a DOCUMENTED-LIMITATION: fdistinv.c deliberately rejects nu1<1 with GSL_EDOM. The check is in the source, not the manual. 8 are CONFIRMED loud failures: beta_Pinv and gamma_Pinv/chisq_Pinv raise GSL_EFAILED and return NaN on manual-valid inputs (far tails with large shape, and small shapes). The forward CDFs are accurate at the true quantiles. 1941 is a low-severity edge case: the true quantile rounds to 1.0. 3 are CONFIRMED silent wrong values: gsl_cdf_tdist_Pinv with nu=1 uses tan(M_PI*(P-0.5)), which cancels catastrophically for small P (rel err 0.99995, 8.9e-3, 5.1e-7), while gsl_cdf_cauchy_Pinv is correct.",
+ "items": [
+  {
+   "id": 1877,
+   "call": "gsl_cdf_fdist_Pinv(0.5, 0.5, 0.7)",
+   "truth": "0.60376009505244533001",
+   "reproduced_value": "NaN + GSL_EDOM 'nu1 < 1' (fdistinv.c:44)",
+   "verdict": "DOCUMENTED-LIMITATION",
+   "note": "The F distribution is mathematically valid for nu1=0.5, but cdf/fdistinv.c has a deliberate explicit check `if (nu1 < 1.0) CDF_ERROR(\"nu1 < 1\", GSL_EDOM)` (same for nu2). The restriction is in the source, not in the manual, and GSL refuses with a domain error instead of giving a wrong answer. Not an accuracy bug. You could call it an undocumented restriction in the manual. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  },
+  {
+   "id": 2249,
+   "call": "gsl_cdf_beta_Pinv(1e-06, 2000, 2000)",
+   "truth": "0.46247154997416352388",
+   "reproduced_value": "NaN + GSL_EFAILED (betainv.c:181)",
+   "verdict": "CONFIRMED",
+   "note": "GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returning a silently wrong value. gsl_cdf_beta_P(truth)=1.0000000000037e-6, so GSL's forward CDF is fine. The Newton-type iteration (max 64 steps, starting from a 0.01-tolerance bisection) does not reach |dP| <= sqrt(eps)*P in the far tail with large a,b. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  },
+  {
+   "id": 1941,
+   "call": "gsl_cdf_beta_Pinv(0.7, 0.01, 0.01)",
+   "truth": "1 - 6.4281199357186124e-23 (rounds to 1.0 in double)",
+   "reproduced_value": "NaN + GSL_EFAILED (betainv.c:181)",
+   "verdict": "CONFIRMED",
+   "note": "GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returning a silently wrong value. Low severity edge case. The exact quantile is within 6.4e-23 of 1, so the correctly rounded double is 1.0, and no double strictly below 1 can satisfy GSL's convergence test (Pinv goes to Qinv(0.3)). A careful library returns 1.0. GSL returns NaN with an error. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  },
+  {
+   "id": 1427,
+   "call": "gsl_cdf_gamma_Pinv(1e-10, 10000, 3)",
+   "truth": "28130.885046133162556",
+   "reproduced_value": "NaN + GSL_EFAILED (gammainv.c:111)",
+   "verdict": "CONFIRMED",
+   "note": "GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returning a silently wrong value. Parameterization checked: gsl_cdf_gamma_P(x,a,b) uses scale b (x^(a-1)e^(-x/b)), so truth = 3*invP(10000,1e-10). gsl_cdf_gamma_P(truth,10000,3)=1.00000000000003e-10, so the forward CDF is fine. The source has a comment (BJG) admitting the initial approximations 'aren't really valid... Need to rework these routines'. That is a developer note, not a user-facing limitation. The iteration is capped at 32 steps. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  },
+  {
+   "id": 1347,
+   "call": "gsl_cdf_gamma_Pinv(1e-30, 1000, 1)",
+   "truth": "679.63065462643155002",
+   "reproduced_value": "NaN + GSL_EFAILED (gammainv.c:111)",
+   "verdict": "CONFIRMED",
+   "note": "GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returning a silently wrong value. gsl_cdf_gamma_P(truth,1000,1)=1.0000000000000038e-30 (forward CDF accurate). Same root cause as 1427: poor start value for P<0.05 with large a, and 32 capped iterations. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  },
+  {
+   "id": 1097,
+   "call": "gsl_cdf_gamma_Pinv(0.7, 0.01, 1)",
+   "truth": "1.8309524563808334366e-16",
+   "reproduced_value": "NaN + GSL_EFAILED (gammainv.c:111)",
+   "verdict": "CONFIRMED",
+   "note": "GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returning a silently wrong value. The quantile is tiny but representable as a double. For P in [0.05,0.95] the start value is the normal approximation sqrt(a)*z+a, which is far off when a=0.01, and the iteration fails. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  },
+  {
+   "id": 1001,
+   "call": "gsl_cdf_chisq_Pinv(1e-30, 10000)",
+   "truth": "8464.5442978975565186",
+   "reproduced_value": "NaN + GSL_EFAILED (gammainv.c:111 via chisq -> gamma_Pinv(P, nu/2, 2))",
+   "verdict": "CONFIRMED",
+   "note": "GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returning a silently wrong value. Truth computed as Gamma(shape 5000, scale 2). Same gamma_Pinv failure as 1347. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  },
+  {
+   "id": 667,
+   "call": "gsl_cdf_chisq_Pinv(0.1, 0.1)",
+   "truth": "1.1689264114573042248e-20",
+   "reproduced_value": "NaN + GSL_EFAILED (gammainv.c:111)",
+   "verdict": "CONFIRMED",
+   "note": "GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returning a silently wrong value. Truth computed as Gamma(shape 0.05, scale 2), and it is representable as a double. Small-shape failure in gamma_Pinv. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  },
+  {
+   "id": 671,
+   "call": "gsl_cdf_chisq_Pinv(0.3, 0.1)",
+   "truth": "4.0757943774653287727e-11",
+   "reproduced_value": "NaN + GSL_EFAILED (gammainv.c:111)",
+   "verdict": "CONFIRMED",
+   "note": "GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returning a silently wrong value. Truth computed as Gamma(shape 0.05, scale 2). Small-shape failure in gamma_Pinv for mid-range P, where the normal-approximation start is used. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  },
+  {
+   "id": 291,
+   "call": "gsl_cdf_tdist_Pinv(1e-30, 1)",
+   "truth": "-3.1830988618379064501e+29",
+   "reproduced_value": "-16331239353195370 (rel err 0.99995)",
+   "verdict": "CONFIRMED",
+   "note": "Root cause in tdistinv.c: for nu==1 GSL returns tan(M_PI*(P-0.5)) directly. In double, P-0.5 == -0.5 exactly for P=1e-30, so it evaluates tan(-M_PI/2 rounded) = -1.633e16. This is catastrophic cancellation. GSL's own gsl_cdf_cauchy_Pinv(1e-30,1) returns -3.1830988618379069e+29 correctly. The manual documents no restriction. Silent wrong value. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  },
+  {
+   "id": 295,
+   "call": "gsl_cdf_tdist_Pinv(1e-15, 1)",
+   "truth": "-318309886183790.64680",
+   "reproduced_value": "-315471663322406.12 (rel err 8.9e-3)",
+   "verdict": "CONFIRMED",
+   "note": "Same cancellation in tan(M_PI*(P-0.5)) for nu==1. Silent wrong value. gsl_cdf_cauchy_Pinv gets this right. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  },
+  {
+   "id": 299,
+   "call": "gsl_cdf_tdist_Pinv(1e-10, 1)",
+   "truth": "-3183098861.8379065993",
+   "reproduced_value": "-3183097229.9361382 (rel err 5.1e-7)",
+   "verdict": "CONFIRMED",
+   "note": "Same cancellation for nu==1. gsl_cdf_tdist_P(got,1)=1.0000005e-10, which confirms the inverse is off by about 5e-7 relative. Silent wrong value. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-space bisection, sf used for p>0.5]"
+  }
+ ]
+}

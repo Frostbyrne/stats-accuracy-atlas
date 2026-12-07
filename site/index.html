@@ -54,7 +54,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
 <body>
 <main>
 <h1>Stats Accuracy Atlas</h1>
-<p class="lede">How many digits can you trust? Distribution functions (CDF, survival/p-value, quantile, density) and their special-function building blocks, in ten widely used libraries, checked against 50-digit <a href="https://mpmath.org">mpmath</a> references.</p>
+<p class="lede">How many digits can you trust? Distribution functions (CDF, survival/p-value, quantile, density) and their special-function building blocks, in fourteen widely used libraries, checked against 50-digit <a href="https://mpmath.org">mpmath</a> references.</p>
 <p class="meta" id="meta"></p>
 
 <h2>Summary</h2>
@@ -155,6 +155,96 @@ function repro(lib, c) {
       const f = {cdf:'CDF', sf:'Survival', pdf:'Prob', ppf:'Quantile'}[c.fn];
       return `fmt.Println(${d}.${f}(${x}))`;
     },
+    pystdlib() {
+      if (c.dist === 'special') return `import math\nprint(repr(math.${c.fn}(${p[0]})))`;
+      const f = {cdf:'cdf', pdf:'pdf', ppf:'inv_cdf'}[c.fn];
+      return `from statistics import NormalDist\nprint(repr(NormalDist(${p[0]}, ${p[1]}).${f}(${x})))`;
+    },
+    r(c) {
+      const p = c.params, x = c.x;
+      if (c.dist === 'special') {
+        const m = {
+          lgamma: `lgamma(${p[0]})`,
+          gamma: `gamma(${p[0]})`,
+          gammainc_lower: `pgamma(${p[1]}, shape = ${p[0]})`,
+          gammainc_upper: `pgamma(${p[1]}, shape = ${p[0]}, lower.tail = FALSE)`,
+          betainc: `pbeta(${p[0]}, ${p[1]}, ${p[2]})`,
+          lbeta: `lbeta(${p[0]}, ${p[1]})`,
+        }[c.fn];
+        return `print(${m}, digits = 17)`;
+      }
+      const pre = {normal:'norm', t:'t', chi2:'chisq', gamma:'gamma', f:'f', beta:'beta', binomial:'binom', poisson:'pois'}[c.dist];
+      const args = {
+        normal: `${p[0]}, ${p[1]}`, t: `${p[0]}`, chi2: `${p[0]}`,
+        gamma: `shape = ${p[0]}, scale = ${p[1]}`, f: `${p[0]}, ${p[1]}`, beta: `${p[0]}, ${p[1]}`,
+        binomial: `size = ${p[0]}, prob = ${p[1]}`, poisson: `${p[0]}`,
+      }[c.dist];
+      const letter = {cdf:'p', sf:'p', pdf:'d', ppf:'q'}[c.fn];
+      const tail = c.fn === 'sf' ? ', lower.tail = FALSE' : '';
+      return `print(${letter}${pre}(${x}, ${args}${tail}), digits = 17)`;
+    },
+    julia(c) {
+      const fl = v => { const s = String(v); return /[.eE]/.test(s) || /inf|nan/i.test(s) ? s : s + '.0'; };
+      if (c.dist === 'special') {
+        const q = c.params.map(fl);
+        const m = {lgamma:'loggamma',gamma:'gamma',erf:'erf',erfc:'erfc',erfinv:'erfinv',erfcinv:'erfcinv',lbeta:'logbeta'}[c.fn];
+        let call;
+        if (c.fn === 'gammainc_lower') call = `gamma_inc(${q[0]}, ${q[1]})[1]`;
+        else if (c.fn === 'gammainc_upper') call = `gamma_inc(${q[0]}, ${q[1]})[2]`;
+        else if (c.fn === 'betainc') call = `beta_inc(${q[1]}, ${q[2]}, ${q[0]})[1]`;
+        else call = `${m}(${q.join(', ')})`;
+        return `using SpecialFunctions\nprintln(${call})`;
+      }
+      const p = c.params;
+      const d = {normal:`Normal(${fl(p[0])}, ${fl(p[1])})`, t:`TDist(${fl(p[0])})`, chi2:`Chisq(${fl(p[0])})`, gamma:`Gamma(${fl(p[0])}, ${fl(p[1])})`, f:`FDist(${fl(p[0])}, ${fl(p[1])})`, beta:`Beta(${fl(p[0])}, ${fl(p[1])})`, binomial:`Binomial(${p[0]}, ${fl(p[1])})`, poisson:`Poisson(${fl(p[0])})`}[c.dist];
+      const disc = c.dist === 'binomial' || c.dist === 'poisson';
+      const f = {cdf:'cdf', sf:'ccdf', pdf:'pdf', ppf:'quantile'}[c.fn];
+      const xs = disc && Number.isInteger(c.x) ? String(c.x) : fl(c.x);
+      return `using Distributions\nprintln(${f}(${d}, ${xs}))`;
+    },
+    boost(c) {
+      const p = c.params, x = c.x;
+      const hdr = '#include <boost/math/distributions.hpp>\n#include <boost/math/special_functions.hpp>\n#include <cstdio>\nnamespace bm = boost::math;\n';
+      const wrap = expr => `${hdr}int main() { std::printf("%.17g\\n", ${expr}); }`;
+      if (c.dist === 'special') {
+        const m = {lgamma:'lgamma',gamma:'tgamma',erf:'erf',erfc:'erfc',erfinv:'erf_inv',erfcinv:'erfc_inv',gammainc_lower:'gamma_p',gammainc_upper:'gamma_q'}[c.fn];
+        if (c.fn === 'betainc') return wrap(`bm::ibeta(${f64(p[1])}, ${f64(p[2])}, ${f64(p[0])})`);
+        if (!m) return '// (not provided by Boost.Math)';
+        return wrap(`bm::${m}(${p.map(f64).join(', ')})`);
+      }
+      const d = {normal:`bm::normal(${f64(p[0])}, ${f64(p[1])})`, t:`bm::students_t(${f64(p[0])})`, chi2:`bm::chi_squared(${f64(p[0])})`, gamma:`bm::gamma_distribution<>(${f64(p[0])}, ${f64(p[1])})`, f:`bm::fisher_f(${f64(p[0])}, ${f64(p[1])})`, beta:`bm::beta_distribution<>(${f64(p[0])}, ${f64(p[1])})`, binomial:`bm::binomial(${f64(p[0])}, ${f64(p[1])})`, poisson:`bm::poisson(${f64(p[0])})`}[c.dist];
+      const call = {cdf:`bm::cdf(${d}, ${f64(x)})`, sf:`bm::cdf(bm::complement(${d}, ${f64(x)}))`, pdf:`bm::pdf(${d}, ${f64(x)})`, ppf:`bm::quantile(${d}, ${f64(x)})`}[c.fn];
+      return wrap(call);
+    },
+    gsl(c) {
+      const p = c.params, x = c.x;
+      const head = '#include <stdio.h>\n#include <gsl/gsl_errno.h>\n#include <gsl/gsl_cdf.h>\n#include <gsl/gsl_randist.h>\n#include <gsl/gsl_sf.h>\n';
+      const wrap = call => `${head}int main(void) {\n  gsl_set_error_handler_off();\n  printf("%.17g\\n", ${call});\n  return 0;\n}\n// cc repro.c -lgsl -lgslcblas -lm`;
+      if (c.dist === 'special') {
+        const m = {lgamma:'gsl_sf_lngamma', gamma:'gsl_sf_gamma', erf:'gsl_sf_erf', erfc:'gsl_sf_erfc', gammainc_lower:'gsl_sf_gamma_inc_P', gammainc_upper:'gsl_sf_gamma_inc_Q', lbeta:'gsl_sf_lnbeta'}[c.fn];
+        if (c.fn === 'betainc') return wrap(`gsl_sf_beta_inc(${p[1]}, ${p[2]}, ${p[0]})`);
+        if (!m) return `// GSL has no ${c.fn}`;
+        return wrap(`${m}(${p.join(', ')})`);
+      }
+      const suf = {cdf:'P', sf:'Q', ppf:'Pinv'}[c.fn];
+      if (c.dist === 'normal') {
+        const arg = p[0] === 0 ? `${x}` : `${x} - ${p[0]}`;
+        if (c.fn === 'pdf') return wrap(`gsl_ran_gaussian_pdf(${arg}, ${p[1]})`);
+        if (c.fn === 'ppf') return wrap(p[0] === 0 ? `gsl_cdf_gaussian_Pinv(${x}, ${p[1]})` : `${p[0]} + gsl_cdf_gaussian_Pinv(${x}, ${p[1]})`);
+        return wrap(`gsl_cdf_gaussian_${suf}(${arg}, ${p[1]})`);
+      }
+      if (c.dist === 'binomial') {
+        if (c.fn === 'pdf') return wrap(`gsl_ran_binomial_pdf(${x}, ${p[1]}, ${p[0]})`);
+        return wrap(`gsl_cdf_binomial_${suf}(${x}, ${p[1]}, ${p[0]})`);
+      }
+      if (c.dist === 'poisson') {
+        if (c.fn === 'pdf') return wrap(`gsl_ran_poisson_pdf(${x}, ${p[0]})`);
+        return wrap(`gsl_cdf_poisson_${suf}(${x}, ${p[0]})`);
+      }
+      const n = {t:'tdist', chi2:'chisq', gamma:'gamma', f:'fdist', beta:'beta'}[c.dist];
+      if (c.fn === 'pdf') return wrap(`gsl_ran_${n}_pdf(${[x, ...p].join(', ')})`);
+      return wrap(`gsl_cdf_${n}_${suf}(${[x, ...p].join(', ')})`);
+    },
     gomath() {
       const m = {lgamma:'math.Lgamma',gamma:'math.Gamma',erf:'math.Erf',erfc:'math.Erfc',erfinv:'math.Erfinv',erfcinv:'math.Erfcinv'}[c.fn];
       return `fmt.Println(${m}(${p[0]}))  // import "math"`;
@@ -193,7 +283,7 @@ function repro(lib, c) {
       return `Console.WriteLine(${d}.${f}(${x}).ToString("R"));`;
     },
   };
-  try { return S[lib](); } catch (e) { return '// (no snippet)'; }
+  try { return S[lib](c); } catch (e) { return '// (no snippet)'; }
 }
 function f64(v) { const s = String(v); return /[.eE]/.test(s) || /inf|nan/i.test(s) ? s : s + '.0'; }
 

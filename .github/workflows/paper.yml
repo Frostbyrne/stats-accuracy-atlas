@@ -1,0 +1,36 @@
+name: paper
+on:
+  push:
+    paths:
+      - "paper/**"
+      - ".github/workflows/paper.yml"
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: write   # needed only to attach the PDF to a release
+concurrency: { group: paper-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - name: Generate tables and macros from site/data.json
+        run: python paper/make_tables.py
+      - name: Compile atlas.tex (pdflatex + bibtex via latexmk)
+        uses: xu-cheng/latex-action@v4
+        with:
+          root_file: atlas.tex
+          working_directory: paper
+      - uses: actions/upload-artifact@v7
+        with:
+          name: atlas-pdf
+          path: paper/atlas.pdf
+          if-no-files-found: error
+      - name: Attach PDF to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" paper/atlas.pdf --clobber --repo "${{ github.repository }}"

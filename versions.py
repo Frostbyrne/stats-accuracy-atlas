@@ -7,6 +7,7 @@ def sh(cmd):
         return ""
 v = {}
 py = os.environ.get("PY", ".venv/bin/python")
+v["pystdlib"] = sh(f"{py} -c 'import sys; print(sys.version.split()[0])'").strip()
 v["scipy"] = sh(f"{py} -c 'import scipy; print(scipy.__version__)'").strip()
 for key, pkg in (("jstat", "jstat"), ("ss", "simple-statistics"), ("stdlib", "@stdlib/stats-base-dists")):
     try:
@@ -24,5 +25,11 @@ m = re.search(r'Include="MathNet.Numerics" Version="([^"]+)"', open("runners/cs/
 v["mathnet"] = m.group(1) if m else ""
 m = re.search(r"go(\d+\.\d+(\.\d+)?)", sh("go version"))
 v["gomath"] = m.group(1) if m else ""
+v["boost"] = sh("runners/boost/version.sh").strip()
+v["gsl"] = sh("runners/gsl/gsl_runner --version").strip()
+v["r"] = sh("Rscript -e 'cat(as.character(getRversion()))'").strip()
+_jl = os.environ.get("JULIA") or (sh("command -v julia").strip() or os.path.expanduser("~/.local/julia/bin/julia"))
+m = re.search(r"Distributions (\S+)", sh(f"JULIA_NUM_THREADS=1 {_jl} --startup-file=no --project=runners/julia runners/julia/version.jl"))
+v["julia"] = m.group(1) if m else ""
 json.dump(v, open(sys.argv[1], "w"), indent=1)
 print(v)

@@ -1,0 +1,10 @@
+
+=== boost: 2778 evaluated, 5 with relerr > 1e-09
+  f         ppf             n=  2  worst: params=[5, 10] x=1e-300 ref=5.66098e-121 got=ERR:Error in function boost::math::ibeta<long double>(long double, long double, long double): Root finding evaluation exceeded 200 iterations, giving up now. rel=inf
+  t         cdf             n=  2  worst: params=[0.5] x=-1.02849115631634e+199 ref=1e-100 got=0 rel=1
+  t         pdf             n=  1  worst: params=[0.5] x=-1.02849115631634e+199 ref=4.86149e-300 got=0 rel=1
+
+# Annotation (runner author): all 5 flagged cases are extreme tier per analyze.py tier():
+#   1625/1629 f ppf at p=1e-300/1e-100 (p < 1e-30); 217/219/285 t at |x| > 1e30.
+# Core-tier failures (relerr > 1e-9): 0.
+# Boost 1.91.0 (BOOST_LIB_VERSION 1_91), g++ 16.2.1, default policy, x86-64 Linux.

@@ -17,3 +17,6 @@ fi
 (cd runners/go && go build -o runner .)
 $JAVAC -cp 'runners/java/lib/*' -d runners/java runners/java/Run.java
 (cd runners/cs && dotnet build -c Release -o out -v q)
+runners/boost/build.sh
+runners/gsl/build.sh
+if command -v julia >/dev/null || [ -n "${JULIA:-}" ]; then JULIA_NUM_THREADS=1 runners/julia/build.sh; fi
