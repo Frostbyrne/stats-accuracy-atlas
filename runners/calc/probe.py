@@ -7,7 +7,7 @@ V = ["of:=GAMMA(0.5)", "of:=GAMMA(1E-10)", "of:=GAMMA(1e-10)", "of:=1+1",
 cells = "\n".join(f'<table:table-row><table:table-cell office:value-type="string"><text:p>{i}</text:p></table:table-cell>'
                   f'<table:table-cell table:formula="{f}"/></table:table-row>' for i, f in enumerate(V))
 fods = f'''<?xml version="1.0" encoding="UTF-8"?>
-<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.spreadsheet">
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.spreadsheet">
 <office:body><office:spreadsheet><table:table table:name="t">{cells}</table:table></office:spreadsheet></office:body></office:document>'''
 td = tempfile.mkdtemp(); src = os.path.join(td, "p.fods"); open(src, "w").write(fods)
 prof = "file://" + os.path.join(td, "profile")

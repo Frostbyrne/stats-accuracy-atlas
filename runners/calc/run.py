@@ -11,6 +11,7 @@ Fairness rules (spreadsheet conventions):
 - Only native functions; no special function is synthesized from a distribution.
 """
 import csv
+import re
 import json
 import os
 import subprocess
@@ -70,18 +71,26 @@ def formula(c):
     return None
 
 
+ODF_NATIVE = {"GAMMA"}  # OpenFormula names; Excel-2010 functions are stored as COM.MICROSOFT.<NAME> in ODF
+
+
+def to_odf(f):
+    return re.sub(r"\b([A-Z][A-Z0-9.]*)\(",
+                  lambda m: (m.group(1) if m.group(1) in ODF_NATIVE else "COM.MICROSOFT." + m.group(1)) + "(", f)
+
+
 def main():
     cases = json.load(open(sys.argv[1]))
     out_path = sys.argv[2]
     soffice = sys.argv[3] if len(sys.argv) > 3 else "soffice"
-    rows = [(c["id"], f) for c in cases for f in [formula(c)] if f]
+    rows = [(c["id"], to_odf(f)) for c in cases for f in [formula(c)] if f]
     cells = "\n".join(
         f'<table:table-row><table:table-cell office:value-type="float" office:value="{i}"/>'
         f'<table:table-cell table:style-name="ce1" table:formula="of:={escape(f, {chr(34): "&quot;"})}"/></table:table-row>'
         for i, f in rows)
     fods = f'''<?xml version="1.0" encoding="UTF-8"?>
 <office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
- xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+ xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2"
  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
  xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0"
  office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.spreadsheet">
