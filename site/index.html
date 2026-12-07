@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats Accuracy Atlas</title>
+<meta name="description" content="How accurate are statistical distribution functions (CDF, survival, quantile, p-values) in SciPy, stdlib-js, jStat, simple-statistics, statrs, Gonum, Apache Commons and Math.NET? Re-tested weekly against 50-digit mpmath references.">
+<style>
+:root{
+  --bg:#fbfaf8;--fg:#1d1d1b;--muted:#6b6862;--line:#e4e1db;--card:#ffffff;
+  --good:#2f7d4f;--good-bg:#dcefe2;--warn:#9a6a00;--warn-bg:#f8ecc9;--bad:#b3261e;--bad-bg:#f6d9d6;--na:#f0eeea;
+  --accent:#2b5fab;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151513;--fg:#ecebe7;--muted:#a19d95;--line:#33322e;--card:#1d1d1a;
+  --good:#7fd1a0;--good-bg:#1e3a29;--warn:#e9c46a;--warn-bg:#3d3216;--bad:#f2a49c;--bad-bg:#4a1f1b;--na:#24241f;--accent:#8db4ef;}}
+:root[data-theme="dark"]{
+  --bg:#151513;--fg:#ecebe7;--muted:#a19d95;--line:#33322e;--card:#1d1d1a;
+  --good:#7fd1a0;--good-bg:#1e3a29;--warn:#e9c46a;--warn-bg:#3d3216;--bad:#f2a49c;--bad-bg:#4a1f1b;--na:#24241f;--accent:#8db4ef;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:20px;margin:44px 0 10px}
+p{margin:8px 0;max-width:72ch}
+.lede{color:var(--muted);font-size:17px}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:13px}
+.meta{color:var(--muted);font-size:13px;margin-top:10px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted);position:sticky;top:0;background:var(--card)}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--good);vertical-align:middle;margin-right:6px}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;font-weight:600}
+.g{background:var(--good-bg);color:var(--good)}.w{background:var(--warn-bg);color:var(--warn)}.b{background:var(--bad-bg);color:var(--bad)}
+.heat td,.heat th{padding:4px 6px;text-align:center;font-size:12px}
+.heat th.row{text-align:left;font-family:var(--mono);color:var(--fg);font-weight:500;position:sticky;left:0;background:var(--card)}
+.heat td.cell{font-family:var(--mono);cursor:pointer;min-width:66px;border-left:1px solid var(--line)}
+.heat td.na{background:var(--na);color:var(--muted);cursor:default}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 0}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+select,button{font:inherit;padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+button{cursor:pointer}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;margin:6px 0}
+.detail{display:none}.detail.open{display:table-row}
+.detail td{white-space:normal;background:var(--bg)}
+.small{font-size:13px;color:var(--muted)}
+footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Stats Accuracy Atlas</h1>
+<p class="lede">How many digits can you trust? Distribution functions (CDF, survival/p-value, quantile, density) and their special-function building blocks, in ten widely used libraries, checked against 50-digit <a href="https://mpmath.org">mpmath</a> references.</p>
+<p class="meta" id="meta"></p>
+
+<h2>Summary</h2>
+<p class="small"><b>Core</b> covers probabilities down to 10<sup>−30</sup> and ordinary parameters, which is everything from everyday p-values to genome-wide significance and beyond. <b>Extreme</b> covers results below 10<sup>−30</sup> and arguments beyond 10<sup>30</sup>, reported separately. A result is <span class="pill g">good</span> at ≤10<sup>−12</sup> relative error, <span class="pill w">degraded</span> up to 10<sup>−8</sup>, and <span class="pill b">wrong</span> beyond that, or if it is NaN, an error or a crash. Libraries are only scored on functions they provide.</p>
+<div class="scroll"><table id="summary"></table></div>
+
+<h2>Where accuracy breaks down</h2>
+<p class="small">Each cell shows the <b>fewest correct significant digits</b> over core-tier cases for that function. Click a cell to see the worst case and a snippet that reproduces it. Grey means the library doesn't offer that function.</p>
+<div class="legend"><span><span class="pill g">≥12</span> good</span><span><span class="pill w">8–12</span> degraded</span><span><span class="pill b">&lt;8</span> wrong</span><span>† documented limitation or known upstream issue (hover)</span></div>
+<div class="scroll"><table class="heat" id="heat"></table></div>
+<div id="cellinfo"></div>
+
+<h2>Failure explorer</h2>
+<div class="controls">
+  <label>Library <select id="libsel"></select></label>
+  <label>Tier <select id="tiersel"><option value="core">core</option><option value="extreme">extreme</option><option value="all">all</option></select></label>
+  <span class="small" id="failcount"></span>
+</div>
+<div id="libnotes"></div>
+<div class="scroll"><table id="fails"></table></div>
+
+<h2>Method</h2>
+<p>For each distribution and parameter set, quantile points from p = 10<sup>−300</sup> to 1 − 10<sup>−14</sup> are solved to 50 digits, rounded to the nearest double, and the CDF, survival function and density are recomputed at that exact double. Each library therefore receives exactly representable inputs, and its output is compared with the correctly computed answer for those inputs. Quantile cases ask for the inverse at the given double p. Quantiles at p within 10<sup>−5</sup> of 1 are scored in the extreme tier. There, a double p pins down the tail probability 1 − p to only about 11 digits, and libraries usually offer an inverse survival function for that job. Survival functions are computed directly, never as 1 − CDF. Libraries without a native survival function are not scored on it. Computing 1 − CDF in double precision cannot represent tail p-values below about 10<sup>−16</sup>, and that is a property of the API, not a bug.</p>
+<p>Parameterizations are normalized: gamma uses shape and <i>scale</i> (runners convert to rate where needed), and Student's t is the standard t with ν degrees of freedom. Every runner and every reference formula is in the <a id="repolink" href="#">repository</a>. If you think a reference is wrong, the formulas are in <code>ref.py</code>.</p>
+<p>A scheduled GitHub Action re-runs the whole benchmark every week against each library's <b>latest release</b>, so fixed bugs disappear and regressions show up without anyone having to do anything.</p>
+
+<h2>Test your own library</h2>
+<p>The vectors are plain JSON, so you don't need this harness: <a href="cases.json"><code>cases.json</code></a> holds <span id="ncases"></span> cases of the form <code>{"dist","params","fn","x","ref"}</code>. Parameterizations are listed at the top of <code>ref.py</code>. Read the file, call your function, and compare with <code>ref</code>.</p>
+
+<footer>Built and maintained by an automated pipeline, with an AI assistant as the original author. The results are reproducible: every number on this page can be regenerated with <code>./run_all.sh</code>. This site does not file issues or pull requests with the libraries it measures; maintainers can use it, or not, however they like.</footer>
+</main>
+<script>
+const REPO = document.querySelector('meta[name=repo]')?.content || '';
+const fmt = v => typeof v === 'string' ? v : (v === 0 ? '0' : Math.abs(v) < 1e-3 || Math.abs(v) >= 1e6 ? v.toExponential(15).replace(/\.?0+e/, 'e') : String(v));
+const digits = e => e == null ? 0 : e <= 1e-17 ? 17 : Math.max(0, -Math.log10(e));
+const cls = d => d >= 12 ? 'g' : d >= 8 ? 'w' : 'b';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---- reproduction snippets (canonical params -> each library's API) ----
+function repro(lib, c) {
+  const p = c.params, x = c.x;
+  const fnName = {cdf:'cdf', sf:'sf', pdf:'pdf', ppf:'ppf'}[c.fn];
+  const S = {
+    scipy() {
+      if (c.dist === 'special') {
+        const m = {lgamma:'gammaln',gamma:'gamma',erf:'erf',erfc:'erfc',erfinv:'erfinv',erfcinv:'erfcinv',gammainc_lower:'gammainc',gammainc_upper:'gammaincc',lbeta:'betaln'}[c.fn];
+        return c.fn === 'betainc' ? `import scipy.special as sp\nprint(repr(sp.betainc(${p[1]}, ${p[2]}, ${p[0]})))` : `import scipy.special as sp\nprint(repr(sp.${m}(${p.join(', ')})))`;
+      }
+      const d = {normal:`norm(${p[0]}, ${p[1]})`, t:`t(${p[0]})`, chi2:`chi2(${p[0]})`, gamma:`gamma(${p[0]}, scale=${p[1]})`, f:`f(${p[0]}, ${p[1]})`, beta:`beta(${p[0]}, ${p[1]})`, binomial:`binom(${p[0]}, ${p[1]})`, poisson:`poisson(${p[0]})`}[c.dist];
+      const f = c.fn === 'pdf' && (c.dist === 'binomial' || c.dist === 'poisson') ? 'pmf' : fnName;
+      return `from scipy import stats\nprint(repr(stats.${d}.${f}(${x})))`;
+    },
+    jstat() {
+      if (c.dist === 'special') {
+        const m = {lgamma:'gammaln',gamma:'gammafn',erf:'erf',erfc:'erfc',erfcinv:'erfcinv',gammainc_lower:'lowRegGamma',betainc:'ibeta',lbeta:'betaln'}[c.fn];
+        return `const { jStat } = require('jstat');\nconsole.log(jStat.${m}(${p.join(', ')}));`;
+      }
+      const o = {normal:'normal',t:'studentt',chi2:'chisquare',gamma:'gamma',f:'centralF',beta:'beta',binomial:'binomial',poisson:'poisson'}[c.dist];
+      const f = {cdf:'cdf', pdf:'pdf', ppf:'inv'}[c.fn];
+      return `const { jStat } = require('jstat');\nconsole.log(jStat.${o}.${f}(${[x, ...p].join(', ')}));`;
+    },
+    stdlib() {
+      if (c.dist === 'special') {
+        const m = {lgamma:'gammaln',gamma:'gamma',erf:'erf',erfc:'erfc',erfinv:'erfinv',erfcinv:'erfcinv',lbeta:'betaln'}[c.fn];
+        if (c.fn === 'gammainc_lower') return `const gammainc = require('@stdlib/math-base-special-gammainc');\nconsole.log(gammainc(${p[1]}, ${p[0]}));`;
+        if (c.fn === 'gammainc_upper') return `const gammainc = require('@stdlib/math-base-special-gammainc');\nconsole.log(gammainc(${p[1]}, ${p[0]}, true, true));`;
+        if (c.fn === 'betainc') return `const betainc = require('@stdlib/math-base-special-betainc');\nconsole.log(betainc(${p.join(', ')}));`;
+        return `const f = require('@stdlib/math-base-special-${m}');\nconsole.log(f(${p.join(', ')}));`;
+      }
+      const o = {normal:'normal',t:'t',chi2:'chisquare',gamma:'gamma',f:'f',beta:'beta',binomial:'binomial',poisson:'poisson'}[c.dist];
+      const f = {cdf:'cdf', pdf: (c.dist==='binomial'||c.dist==='poisson') ? 'pmf' : 'pdf', ppf:'quantile'}[c.fn];
+      const args = c.dist === 'gamma' ? [p[0], 1 / p[1]] : p;
+      return `const f = require('@stdlib/stats-base-dists-${o === 'chisquare' ? 'chisquare' : o}-${f}');\nconsole.log(f(${[x, ...args].join(', ')}));`;
+    },
+    ss() {
+      const m = {erf:'errorFunction',erfinv:'inverseErrorFunction',gamma:'gamma',lgamma:'gammaln'}[c.fn];
+      if (c.dist === 'special') return `const ss = require('simple-statistics');\nconsole.log(ss.${m}(${p[0]}));`;
+      return `const ss = require('simple-statistics');\nconsole.log(ss.${c.fn === 'cdf' ? 'cumulativeStdNormalProbability' : 'probit'}(${x}));`;
+    },
+    statrs() {
+      if (c.dist === 'special') {
+        const m = {lgamma:'gamma::ln_gamma',gamma:'gamma::gamma',erf:'erf::erf',erfc:'erf::erfc',erfinv:'erf::erf_inv',erfcinv:'erf::erfc_inv',gammainc_lower:'gamma::gamma_lr',gammainc_upper:'gamma::gamma_ur',lbeta:'beta::ln_beta'}[c.fn];
+        const call = c.fn === 'betainc' ? `beta::beta_reg(${f64(p[1])}, ${f64(p[2])}, ${f64(p[0])})` : `${m}(${p.map(f64).join(', ')})`;
+        return `use statrs::function::*;\nfn main() { println!("{:e}", ${call}); }`;
+      }
+      const d = {normal:`Normal::new(${f64(p[0])}, ${f64(p[1])})`, t:`StudentsT::new(0.0, 1.0, ${f64(p[0])})`, chi2:`ChiSquared::new(${f64(p[0])})`, gamma:`Gamma::new(${f64(p[0])}, ${f64(1/p[1])})`, f:`FisherSnedecor::new(${f64(p[0])}, ${f64(p[1])})`, beta:`Beta::new(${f64(p[0])}, ${f64(p[1])})`, binomial:`Binomial::new(${f64(p[1])}, ${p[0]})`, poisson:`Poisson::new(${f64(p[0])})`}[c.dist];
+      const disc = c.dist === 'binomial' || c.dist === 'poisson';
+      const f = {cdf:'cdf', sf:'sf', pdf: disc ? 'pmf' : 'pdf', ppf:'inverse_cdf'}[c.fn];
+      return `use statrs::distribution::*;\nfn main() { let d = ${d}.unwrap(); println!("{:e}", d.${f}(${disc ? x : f64(x)})); }`;
+    },
+    gonum() {
+      if (c.dist === 'special') {
+        const m = {lgamma:'math.Lgamma',gamma:'math.Gamma',erf:'math.Erf',erfc:'math.Erfc',erfinv:'math.Erfinv',erfcinv:'math.Erfcinv',gammainc_lower:'mathext.GammaIncReg',gammainc_upper:'mathext.GammaIncRegComp',lbeta:'mathext.Lbeta'}[c.fn];
+        if (c.fn === 'betainc') return `fmt.Println(mathext.RegIncBeta(${p[1]}, ${p[2]}, ${p[0]}))`;
+        return `fmt.Println(${m}(${p.join(', ')}))`;
+      }
+      const d = {normal:`distuv.Normal{Mu: ${p[0]}, Sigma: ${p[1]}}`, t:`distuv.StudentsT{Mu: 0, Sigma: 1, Nu: ${p[0]}}`, chi2:`distuv.ChiSquared{K: ${p[0]}}`, gamma:`distuv.Gamma{Alpha: ${p[0]}, Beta: ${1/p[1]}}`, f:`distuv.F{D1: ${p[0]}, D2: ${p[1]}}`, beta:`distuv.Beta{Alpha: ${p[0]}, Beta: ${p[1]}}`, binomial:`distuv.Binomial{N: ${p[0]}, P: ${p[1]}}`, poisson:`distuv.Poisson{Lambda: ${p[0]}}`}[c.dist];
+      const f = {cdf:'CDF', sf:'Survival', pdf:'Prob', ppf:'Quantile'}[c.fn];
+      return `fmt.Println(${d}.${f}(${x}))`;
+    },
+    gomath() {
+      const m = {lgamma:'math.Lgamma',gamma:'math.Gamma',erf:'math.Erf',erfc:'math.Erfc',erfinv:'math.Erfinv',erfcinv:'math.Erfcinv'}[c.fn];
+      return `fmt.Println(${m}(${p[0]}))  // import "math"`;
+    },
+    cstat() {
+      const pkg = 'org.apache.commons.statistics.distribution.';
+      if (c.dist === 'special') {
+        const m = {lgamma:'LogGamma',gamma:'Gamma',erf:'Erf',erfc:'Erfc',erfinv:'InverseErf',erfcinv:'InverseErfc',gammainc_lower:'RegularizedGamma.P',gammainc_upper:'RegularizedGamma.Q',betainc:'RegularizedBeta',lbeta:'LogBeta'}[c.fn];
+        return `System.out.println(org.apache.commons.numbers.gamma.${m}.value(${p.join(', ')}));`;
+      }
+      const d = {normal:`NormalDistribution.of(${p[0]}, ${p[1]})`, t:`TDistribution.of(${p[0]})`, chi2:`ChiSquaredDistribution.of(${p[0]})`, gamma:`GammaDistribution.of(${p[0]}, ${p[1]})`, f:`FDistribution.of(${p[0]}, ${p[1]})`, beta:`BetaDistribution.of(${p[0]}, ${p[1]})`, binomial:`BinomialDistribution.of(${p[0]}, ${p[1]})`, poisson:`PoissonDistribution.of(${p[0]})`}[c.dist];
+      const disc = c.dist === 'binomial' || c.dist === 'poisson';
+      const f = {cdf:'cumulativeProbability', sf:'survivalProbability', pdf: disc ? 'probability' : 'density', ppf:'inverseCumulativeProbability'}[c.fn];
+      return `System.out.println(${pkg}${d}.${f}(${x}));`;
+    },
+    math3() {
+      const pkg = 'org.apache.commons.math3.';
+      if (c.dist === 'special') {
+        const m = {lgamma:'special.Gamma.logGamma',gamma:'special.Gamma.gamma',erf:'special.Erf.erf',erfc:'special.Erf.erfc',erfinv:'special.Erf.erfInv',erfcinv:'special.Erf.erfcInv',gammainc_lower:'special.Gamma.regularizedGammaP',gammainc_upper:'special.Gamma.regularizedGammaQ',betainc:'special.Beta.regularizedBeta',lbeta:'special.Beta.logBeta'}[c.fn];
+        return `System.out.println(${pkg}${m}(${p.join(', ')}));`;
+      }
+      const d = {normal:`NormalDistribution(${p[0]}, ${p[1]})`, t:`TDistribution(${p[0]})`, chi2:`ChiSquaredDistribution(${p[0]})`, gamma:`GammaDistribution(${p[0]}, ${p[1]})`, f:`FDistribution(${p[0]}, ${p[1]})`, beta:`BetaDistribution(${p[0]}, ${p[1]})`, binomial:`BinomialDistribution(${p[0]}, ${p[1]})`, poisson:`PoissonDistribution(${p[0]})`}[c.dist];
+      const disc = c.dist === 'binomial' || c.dist === 'poisson';
+      const f = {cdf:'cumulativeProbability', pdf: disc ? 'probability' : 'density', ppf:'inverseCumulativeProbability'}[c.fn];
+      return `System.out.println(new ${pkg}distribution.${d}.${f}(${x}));`;
+    },
+    mathnet() {
+      if (c.dist === 'special') {
+        const m = {lgamma:'GammaLn',gamma:'Gamma',erf:'Erf',erfc:'Erfc',erfinv:'ErfInv',erfcinv:'ErfcInv',gammainc_lower:'GammaLowerRegularized',gammainc_upper:'GammaUpperRegularized',lbeta:'BetaLn'}[c.fn];
+        if (c.fn === 'betainc') return `Console.WriteLine(SpecialFunctions.BetaRegularized(${p[1]}, ${p[2]}, ${p[0]}).ToString("R"));`;
+        return `Console.WriteLine(SpecialFunctions.${m}(${p.join(', ')}).ToString("R"));`;
+      }
+      const d = {normal:`new Normal(${p[0]}, ${p[1]})`, t:`new StudentT(0, 1, ${p[0]})`, chi2:`new ChiSquared(${p[0]})`, gamma:`new Gamma(${p[0]}, ${1/p[1]})`, f:`new FisherSnedecor(${p[0]}, ${p[1]})`, beta:`new Beta(${p[0]}, ${p[1]})`, binomial:`new Binomial(${p[1]}, ${p[0]})`, poisson:`new Poisson(${p[0]})`}[c.dist];
+      const disc = c.dist === 'binomial' || c.dist === 'poisson';
+      const f = {cdf:'CumulativeDistribution', pdf: disc ? 'Probability' : 'Density', ppf:'InverseCumulativeDistribution'}[c.fn];
+      return `Console.WriteLine(${d}.${f}(${x}).ToString("R"));`;
+    },
+  };
+  try { return S[lib](); } catch (e) { return '// (no snippet)'; }
+}
+function f64(v) { const s = String(v); return /[.eE]/.test(s) || /inf|nan/i.test(s) ? s : s + '.0'; }
+
+function caseLabel(c) {
+  if (c.dist === 'special') return `${c.fn}(${c.params.join(', ')})`;
+  return `${c.dist}(${c.params.join(', ')}).${c.fn}(${c.x})`;
+}
+
+fetch('data.json').then(r => r.json()).then(D => {
+  const byId = new Map(D.cases.map(c => [c.id, c]));
+  const repoUrl = D.repo || '';
+  if (repoUrl) document.getElementById('repolink').href = repoUrl;
+  document.getElementById('ncases').textContent = D.cases.length.toLocaleString();
+  document.getElementById('meta').textContent =
+    `${D.cases.length.toLocaleString()} reference cases · ${D.libs.length} libraries · last run ${D.generated || 'n/a'}`;
+
+  // summary
+  const libs = [...D.libs].sort((a, b) => (b.core_good / b.n_core) - (a.core_good / a.n_core));
+  let h = '<tr><th>Library</th><th>Language</th><th>Version</th><th>Core cases</th><th>Good</th><th>Wrong</th><th>Median digits</th><th>Extreme good</th></tr>';
+  for (const L of libs) {
+    const pct = L.n_core ? 100 * L.core_good / L.n_core : 0;
+    h += `<tr><td><b>${esc(L.name)}</b></td><td>${esc(L.lang)}</td><td class="mono">${esc(L.version)}</td>
+      <td class="num">${L.n_core}</td>
+      <td class="num"><span class="bar" style="width:${(pct * 0.6).toFixed(0)}px"></span>${pct.toFixed(1)}%</td>
+      <td class="num">${L.core_bad ? `<span class="pill b">${L.core_bad}</span>` : '0'}</td>
+      <td class="num">${L.median_digits == null ? '' : L.median_digits.toFixed(1)}</td>
+      <td class="num">${L.n_extreme ? (100 * L.ext_good / L.n_extreme).toFixed(0) + '%' : ''}</td></tr>`;
+  }
+  document.getElementById('summary').innerHTML = h;
+
+  // heatmap
+  let H = '<tr><th class="row">function</th>' + libs.map(L => `<th>${esc(L.name)}</th>`).join('') + '</tr>';
+  for (const g of D.groups) {
+    H += `<tr><th class="row">${esc(g)}</th>`;
+    for (const L of libs) {
+      const s = L.groups[g];
+      if (!s || !s.worst) { H += `<td class="cell na">${s ? 'ext.' : '—'}</td>`; continue; }
+      const d = digits(s.worst[1]);
+      const note = (L.notes || {})[g];
+      H += `<td class="cell ${cls(d)}" data-lib="${L.key}" data-g="${g}" data-id="${s.worst[0]}" data-err="${s.worst[1]}"${note ? ` title="${esc(note)}"` : ''}>${d >= 16.5 ? '16+' : d.toFixed(1)}${note ? '†' : ''}</td>`;
+    }
+    H += '</tr>';
+  }
+  const heat = document.getElementById('heat');
+  heat.innerHTML = H;
+  heat.addEventListener('click', ev => {
+    const td = ev.target.closest('td.cell'); if (!td || !td.dataset.lib) return;
+    const L = D.libs.find(l => l.key === td.dataset.lib), c = byId.get(+td.dataset.id);
+    const fail = (D.failures[L.key] || []).find(f => f.id === c.id);
+    const err = +td.dataset.err;
+    document.getElementById('cellinfo').innerHTML =
+      `<p><b>${esc(L.name)}</b>, worst core case for <code>${esc(c.dist + '.' + c.fn)}</code>: <code>${esc(caseLabel(c))}</code><br>
+       reference <code>${fmt(c.ref)}</code>${fail ? `, library returned <code>${esc(fmt(fail.got))}</code>` : ''}, relative error ${isFinite(err) ? err.toExponential(2) : '∞'} (${digits(err).toFixed(1)} digits)</p>
+       ${(L.notes || {})[td.dataset.g] ? `<p class="small">† ${esc(L.notes[td.dataset.g])}</p>` : ''}
+       <pre>${esc(repro(L.key, c))}</pre>`;
+  });
+
+  // failure explorer
+  const sel = document.getElementById('libsel'), tsel = document.getElementById('tiersel');
+  sel.innerHTML = libs.map(L => `<option value="${L.key}">${esc(L.name)}</option>`).join('');
+  function renderFails() {
+    const key = sel.value, tier = tsel.value;
+    const rows = (D.failures[key] || []).filter(f => tier === 'all' || f.tier === tier);
+    document.getElementById('failcount').textContent = `${rows.length} wrong results (< 8 digits)`;
+    const Lsel = D.libs.find(l => l.key === key), notes = Object.entries(Lsel.notes || {});
+    document.getElementById('libnotes').innerHTML = notes.length ? '<p class="small">† Notes for this library:</p><ul class="small">' +
+      notes.map(([g, n]) => `<li><code>${esc(g)}</code>: ${esc(n)}</li>`).join('') + '</ul>' : '';
+    let T = '<tr><th>Case</th><th>Tier</th><th>Reference</th><th>Library returned</th><th>Digits</th><th></th></tr>';
+    rows.slice(0, 300).forEach((f, i) => {
+      const c = byId.get(f.id);
+      T += `<tr><td class="mono">${esc(caseLabel(c))}</td><td>${f.tier}</td><td class="mono">${fmt(c.ref)}</td>
+        <td class="mono">${esc(fmt(f.got))}</td><td class="num"><span class="pill b">${digits(f.err).toFixed(1)}</span></td>
+        <td><button data-i="${i}">repro</button></td></tr>
+        <tr class="detail" id="d${i}"><td colspan="6"><pre>${esc(repro(key, c))}</pre></td></tr>`;
+    });
+    if (rows.length > 300) T += `<tr><td colspan="6" class="small">…and ${rows.length - 300} more (see data.json)</td></tr>`;
+    if (!rows.length) T += '<tr><td colspan="6" class="small">No wrong results in this tier.</td></tr>';
+    const t = document.getElementById('fails'); t.innerHTML = T;
+  }
+  document.getElementById('fails').addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-i]'); if (b) document.getElementById('d' + b.dataset.i).classList.toggle('open');
+  });
+  sel.onchange = tsel.onchange = renderFails;
+  renderFails();
+});
+</script>
+</body>
+</html>

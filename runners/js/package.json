@@ -1,0 +1,13 @@
+{
+  "name": "stats-accuracy-atlas-js-runner",
+  "version": "1.0.0",
+  "description": "JS runner",
+  "license": "MIT",
+  "dependencies": {
+    "@stdlib/math-base-special": "^0.4.1",
+    "@stdlib/stats-base-dists": "^0.3.1",
+    "jstat": "^1.9.6",
+    "simple-statistics": "^8.0.0"
+  },
+  "private": true
+}

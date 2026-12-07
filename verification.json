@@ -1,0 +1,1114 @@
+[
+ {
+  "library": "stdlib-js",
+  "dist": "normal",
+  "fn": "ppf",
+  "params": [
+   0,
+   1
+  ],
+  "x": 1e-30,
+  "truth": "-11.46402468844361571976697",
+  "reproduced_value": "-Infinity",
+  "rel_error": "inf",
+  "verdict": "CONFIRMED",
+  "note": "erfinv(2p-1): 2*1e-30-1 rounds to -1 -> -Inf (cancellation). No doc caveat in stats-base-dists-normal-quantile. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "stdlib-js",
+  "dist": "f",
+  "fn": "cdf",
+  "params": [
+   1,
+   1
+  ],
+  "x": 2.46740110027234e-30,
+  "truth": "1.000000000000000066604199e-15",
+  "reproduced_value": "0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "betainc(d2/(d2+d1 x),...,upper) with d2/(d2+d1x) rounding to 1 -> 0; cancellation. Undocumented. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "stdlib-js",
+  "dist": "chi2",
+  "fn": "cdf",
+  "params": [
+   10000.0
+  ],
+  "x": 9925.358009834968,
+  "truth": "0.2999999999999999456988163",
+  "reproduced_value": "0.28979404960557575",
+  "rel_error": 0.034019834648080644,
+  "verdict": "CONFIRMED",
+  "note": "gammainc for large shape (a=5000) off by 3.4%; same root as gammainc claims 4/5. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "stdlib-js",
+  "dist": "gamma",
+  "fn": "cdf",
+  "params": [
+   1000,
+   1
+  ],
+  "x": 1016.3382513786677,
+  "truth": "0.7000000000000003778298449",
+  "reproduced_value": "0.6939460505864303",
+  "rel_error": 0.008648499162242921,
+  "verdict": "CONFIRMED",
+  "note": "gammainc large-a inaccuracy (rel err ~8.7e-3). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "stdlib-js",
+  "dist": "special",
+  "fn": "gammainc_upper",
+  "params": [
+   1000.0,
+   1100.0
+  ],
+  "x": null,
+  "truth": "0.001059323253929977348874933",
+  "reproduced_value": "0.001068391425578688",
+  "rel_error": 0.008560344177349816,
+  "verdict": "CONFIRMED",
+  "note": "stdlib gammainc(x=1100, s=1000, regularized, upper) off ~0.86%. Called with stdlib arg order (x, s). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "stdlib-js",
+  "dist": "special",
+  "fn": "gammainc_lower",
+  "params": [
+   10000.0,
+   10000.0
+  ],
+  "x": null,
+  "truth": "0.5013298083399552003827423",
+  "reproduced_value": "0.4973404187809929",
+  "rel_error": 0.007957614912570849,
+  "verdict": "CONFIRMED",
+  "note": "stdlib gammainc(10000,10000) lower = 0.4973 vs true 0.50133 (~0.8% error). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "stdlib-js",
+  "dist": "poisson",
+  "fn": "cdf",
+  "params": [
+   100000.0
+  ],
+  "x": 100000,
+  "truth": "0.5008410430993401238696343",
+  "reproduced_value": "0.5021076167194722",
+  "rel_error": 0.0025288934235385614,
+  "verdict": "CONFIRMED",
+  "note": "poisson cdf via gammainc large-a; ~0.25% error. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "stdlib-js",
+  "dist": "gamma",
+  "fn": "ppf",
+  "params": [
+   1000,
+   1
+  ],
+  "x": 0.7,
+  "truth": "1016.338251378667639361223",
+  "reproduced_value": "1016.8824828067083",
+  "rel_error": 0.0005354825790551144,
+  "verdict": "CONFIRMED",
+  "note": "gammaincinv inherits gammainc large-a error; rel err 5.4e-4. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "stdlib-js",
+  "dist": "chi2",
+  "fn": "ppf",
+  "params": [
+   10000.0
+  ],
+  "x": 0.3,
+  "truth": "9925.358009834968487869605",
+  "reproduced_value": "9929.345231566032",
+  "rel_error": 0.0004017206963328733,
+  "verdict": "CONFIRMED",
+  "note": "chisquare quantile via gammaincinv; rel err 4e-4. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "binomial",
+  "fn": "pdf",
+  "params": [
+   20000,
+   0.9
+  ],
+  "x": 17660,
+  "truth": "4.416529257899487471391381e-16",
+  "reproduced_value": "NaN",
+  "rel_error": "inf",
+  "verdict": "CONFIRMED",
+  "note": "NaN for valid pmf (overflow in combination/pow). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "poisson",
+  "fn": "cdf",
+  "params": [
+   100
+  ],
+  "x": 180,
+  "truth": "0.9999999999997746890022749",
+  "reproduced_value": "NaN",
+  "rel_error": "inf",
+  "verdict": "CONFIRMED",
+  "note": "NaN for valid cdf at k=180, lambda=100 (overflow). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "poisson",
+  "fn": "pdf",
+  "params": [
+   100
+  ],
+  "x": 180,
+  "truth": "1.851741606950044875271479e-13",
+  "reproduced_value": "NaN",
+  "rel_error": "inf",
+  "verdict": "CONFIRMED",
+  "note": "NaN pmf at k=180 (100^180 overflows). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "normal",
+  "fn": "cdf",
+  "params": [
+   0,
+   1
+  ],
+  "x": -11.464024688443615,
+  "truth": "1.000000000000005871771634e-30",
+  "reproduced_value": "0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "0.5*erfc-style cancellation/underflow; returns 0 for true 1e-30. No accuracy doc in jStat. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "t",
+  "fn": "cdf",
+  "params": [
+   0.5
+  ],
+  "x": -1.0284911563163399e+29,
+  "truth": "1.000000000000000052196781e-15",
+  "reproduced_value": "0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "Returns 0 for true 1e-15 (valid input). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "binomial",
+  "fn": "cdf",
+  "params": [
+   1000,
+   0.5
+  ],
+  "x": 373,
+  "truth": "4.362825633849539655342956e-16",
+  "reproduced_value": "0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "Returns 0 for true 4.36e-16. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "f",
+  "fn": "ppf",
+  "params": [
+   30,
+   3
+  ],
+  "x": 1e-30,
+  "truth": "0.0009134064118237036859946482",
+  "reproduced_value": "0.0001433893946186424",
+  "rel_error": 0.8430168731437393,
+  "verdict": "CONFIRMED",
+  "note": "F inverse at p=1e-30 off by factor ~6.4. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "chi2",
+  "fn": "ppf",
+  "params": [
+   15
+  ],
+  "x": 1e-15,
+  "truth": "0.07174997854776457605515502",
+  "reproduced_value": "0.04987082144832772",
+  "rel_error": 0.3049360786201729,
+  "verdict": "CONFIRMED",
+  "note": "chi2 inverse at p=1e-15 off ~30%. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "gamma",
+  "fn": "ppf",
+  "params": [
+   7.5,
+   0.1
+  ],
+  "x": 1e-15,
+  "truth": "0.003587498927388229001903946",
+  "reproduced_value": "0.002493541072416386",
+  "rel_error": 0.3049360786201729,
+  "verdict": "CONFIRMED",
+  "note": "gamma(shape 7.5, scale 0.1) inverse off ~30%; jStat gamma uses scale (verified). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "special",
+  "fn": "erfcinv",
+  "params": [
+   1e-20
+  ],
+  "x": null,
+  "truth": "6.601580622355142565624346",
+  "reproduced_value": "6.52054488614275",
+  "rel_error": 0.012275202083873409,
+  "verdict": "CONFIRMED",
+  "note": "erfcinv(1e-20) rel err 1.2e-2. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "normal",
+  "fn": "ppf",
+  "params": [
+   0,
+   1
+  ],
+  "x": 1e-30,
+  "truth": "-11.46402468844361571976697",
+  "reproduced_value": "-11.370131556466408",
+  "rel_error": 0.008190241606148795,
+  "verdict": "CONFIRMED",
+  "note": "normal.inv(1e-30) rel err 8e-3. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "special",
+  "fn": "erfc",
+  "params": [
+   5
+  ],
+  "x": null,
+  "truth": "1.537459794428034850188343e-12",
+  "reproduced_value": "1.5374368445009168e-12",
+  "rel_error": 1.4927172210451741e-05,
+  "verdict": "CONFIRMED",
+  "note": "erfc(5) rel err 1.5e-5 (Chebyshev approximation); jStat docs state no accuracy bound. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "f",
+  "fn": "cdf",
+  "params": [
+   0.5,
+   0.7
+  ],
+  "x": 2.1276209499711308e+16,
+  "truth": "0.9999989999999999712443326",
+  "reproduced_value": "1",
+  "rel_error": 1.0000010000297558e-06,
+  "verdict": "CONFIRMED",
+  "note": "Returns exactly 1 for true 0.999999 (abs err 1e-6). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "special",
+  "fn": "erf",
+  "params": [
+   1e-10
+  ],
+  "x": null,
+  "truth": "1.12837916709551261500173e-10",
+  "reproduced_value": "1.1283796119698764e-10",
+  "rel_error": 3.942596395860499e-07,
+  "verdict": "CONFIRMED",
+  "note": "erf(1e-10) rel err 4e-7; undocumented accuracy. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "beta",
+  "fn": "cdf",
+  "params": [
+   50,
+   0.2
+  ],
+  "x": 0.9699947044479307,
+  "truth": "0.02499999999999991903479733",
+  "reproduced_value": "0.024999995783121856",
+  "rel_error": 1.686751225170831e-07,
+  "verdict": "CONFIRMED",
+  "note": "rel err 1.7e-7. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "beta",
+  "fn": "ppf",
+  "params": [
+   0.01,
+   0.01
+  ],
+  "x": 0.5,
+  "truth": "0.5",
+  "reproduced_value": "0.49999992983205555",
+  "rel_error": 1.4033588890960402e-07,
+  "verdict": "CONFIRMED",
+  "note": "Symmetric beta median should be exactly 0.5; rel err 1.4e-7. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "special",
+  "fn": "betainc",
+  "params": [
+   0.375,
+   3000,
+   5000
+  ],
+  "x": null,
+  "truth": "0.500767779311850401086703",
+  "reproduced_value": "0.5007677225575783",
+  "rel_error": 1.1333451243912134e-07,
+  "verdict": "CONFIRMED",
+  "note": "ibeta(0.375,3000,5000) rel err 1.1e-7. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "t",
+  "fn": "ppf",
+  "params": [
+   0.5
+  ],
+  "x": 0.3,
+  "truth": "-1.009525878607166115597031",
+  "reproduced_value": "-1.0095258335368058",
+  "rel_error": 4.464507672869268e-08,
+  "verdict": "CONFIRMED",
+  "note": "rel err 4.5e-8 (modest but >1e-8). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "t",
+  "fn": "pdf",
+  "params": [
+   2.5
+  ],
+  "x": -1.7302509288071766,
+  "truth": "0.09122228771937478540196735",
+  "reproduced_value": "0.09122229138337065",
+  "rel_error": 4.016557749082742e-08,
+  "verdict": "CONFIRMED",
+  "note": "rel err 4.0e-8 (modest but >1e-8). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "special",
+  "fn": "lbeta",
+  "params": [
+   0.001,
+   100000000.0
+  ],
+  "x": null,
+  "truth": "6.888758204644896295836388",
+  "reproduced_value": "6.888757944107056",
+  "rel_error": 3.78207265942504e-08,
+  "verdict": "CONFIRMED",
+  "note": "lgamma cancellation (gammaln(a)+gammaln(b)-gammaln(a+b)); rel err 3.8e-8 (marginal but >1e-8). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "jStat",
+  "dist": "f",
+  "fn": "pdf",
+  "params": [
+   30,
+   3
+  ],
+  "x": 2718399561.4276676,
+  "truth": "5.513542247972248654642466e-24",
+  "reproduced_value": "5.5135424503558596e-24",
+  "rel_error": 3.670664009022158e-08,
+  "verdict": "CONFIRMED",
+  "note": "rel err 3.7e-8. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "simple-statistics",
+  "dist": "normal",
+  "fn": "ppf",
+  "params": [
+   0,
+   1
+  ],
+  "x": 1e-30,
+  "truth": "-11.46402468844361571976697",
+  "reproduced_value": "-Infinity",
+  "rel_error": "inf",
+  "verdict": "CONFIRMED",
+  "note": "probit = sqrt2*inverseErrorFunction(2p-1); 2p-1 rounds to -1 -> -Infinity. Borderline: library documents its erf/erfinv as approximations and probit as inverse of the 4-digit table CDF, but nothing documents infinite results for valid p in (0,1) (it even maps p=0 to epsilon to stay finite). Publish with framing that the whole function is documented-approximate. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "simple-statistics",
+  "dist": "normal",
+  "fn": "cdf",
+  "params": [
+   0,
+   1
+  ],
+  "x": -11.464024688443615,
+  "truth": "1.000000000000005871771634e-30",
+  "reproduced_value": "0.001",
+  "rel_error": 9.999999999999941e+26,
+  "verdict": "DOCUMENTED-LIMITATION",
+  "note": "cumulativeStdNormalProbability is a documented standard-normal lookup table (4 decimals, rounded); 0.001 is the table floor. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "simple-statistics",
+  "dist": "special",
+  "fn": "erfinv",
+  "params": [
+   1e-10
+  ],
+  "x": null,
+  "truth": "8.862269254527580459385981e-11",
+  "reproduced_value": "2.6675262432247663e-8",
+  "rel_error": 299.9981040535383,
+  "verdict": "DOCUMENTED-LIMITATION",
+  "note": "inverseErrorFunction is documented as 'a numerical approximation to the value that would have caused errorFunction() to return x'; it is exactly the inverse of the documented-approximate errorFunction (errorFunction(2.67e-8) ~= 1e-10). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "simple-statistics",
+  "dist": "special",
+  "fn": "erf",
+  "params": [
+   1e-10
+  ],
+  "x": null,
+  "truth": "1.12837916709551261500173e-10",
+  "reproduced_value": "-2.988716185647888e-8",
+  "rel_error": 265.86807562576223,
+  "verdict": "DOCUMENTED-LIMITATION",
+  "note": "errorFunction documented as 'returns a numerical approximation' (NR erfc fit, ~1.2e-7 absolute); -2.99e-8 is within that absolute error but has wrong sign/huge relative error at tiny x. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "statrs",
+  "dist": "chi2",
+  "fn": "pdf",
+  "params": [
+   300
+  ],
+  "x": 144.62102882497086,
+  "truth": "5.434088057807205790199776e-16",
+  "reproduced_value": "inf",
+  "rel_error": "inf",
+  "verdict": "CONFIRMED",
+  "note": "pdf overflows to inf (ln_pdf is finite and correct: exp(ln_pdf)=5.43e-16). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "statrs",
+  "dist": "f",
+  "fn": "pdf",
+  "params": [
+   30,
+   3
+  ],
+  "x": 2718399561.4276676,
+  "truth": "5.513542247972248654642466e-24",
+  "reproduced_value": "NaN",
+  "rel_error": "inf",
+  "verdict": "CONFIRMED",
+  "note": "NaN for valid pdf at large x. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "statrs",
+  "dist": "gamma",
+  "fn": "ppf",
+  "params": [
+   1,
+   1
+  ],
+  "x": 1e-30,
+  "truth": "1.000000000000000083336421e-30",
+  "reproduced_value": "9.313225746154785e-10",
+  "rel_error": 9.313225746154784e+20,
+  "verdict": "CONFIRMED",
+  "note": "Gamma inverse_cdf (statrs-specific Newton/bisection) stops on prec::convergence = relative_eq! with absolute epsilon 1e-9 -> returns 2^-30. Tolerance not documented on inverse_cdf. Source verified identical to crates.io statrs-0.19.1 (sha256 match). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "statrs",
+  "dist": "chi2",
+  "fn": "ppf",
+  "params": [
+   1
+  ],
+  "x": 1e-15,
+  "truth": "1.570796326794896863350035e-30",
+  "reproduced_value": "9.313225746154785e-10",
+  "rel_error": 5.928983654524956e+20,
+  "verdict": "CONFIRMED",
+  "note": "ChiSquared delegates to Gamma inverse_cdf; same 1e-9 absolute convergence issue. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "statrs",
+  "dist": "f",
+  "fn": "ppf",
+  "params": [
+   2,
+   50
+  ],
+  "x": 1e-30,
+  "truth": "1.000000000000000083336421e-30",
+  "reproduced_value": "1.34065710643151e-14",
+  "rel_error": 1.3406571064315098e+16,
+  "verdict": "CONFIRMED",
+  "note": "inv_beta_reg tail inaccuracy; off by 1.3e16x. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "statrs",
+  "dist": "beta",
+  "fn": "ppf",
+  "params": [
+   0.5,
+   0.5
+  ],
+  "x": 1e-15,
+  "truth": "2.467401100272340038169401e-30",
+  "reproduced_value": "1.1803538863838307e-16",
+  "rel_error": 47837941154096.27,
+  "verdict": "CONFIRMED",
+  "note": "inv_beta_reg tail inaccuracy; off by ~5e13x. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "statrs",
+  "dist": "t",
+  "fn": "ppf",
+  "params": [
+   0.5
+  ],
+  "x": 1e-15,
+  "truth": "-1.028491156316339852006807e+29",
+  "reproduced_value": "-7.052989493368979e7",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "inv_beta_reg near 0 for nu=0.5; returns -7.05e7 vs -1.03e29. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "statrs",
+  "dist": "f",
+  "fn": "sf",
+  "params": [
+   1,
+   1
+  ],
+  "x": 4.052846675025408e+19,
+  "truth": "1.000000082740371014383525e-10",
+  "reproduced_value": "0e0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "sf computes beta_reg(d2/2,d1/2,1-(d1x/(d1x+d2))) -> 1-1=0 cancellation. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "statrs",
+  "dist": "f",
+  "fn": "cdf",
+  "params": [
+   0.5,
+   0.7
+  ],
+  "x": 2.1276209499711308e+16,
+  "truth": "0.9999989999999999712443326",
+  "reproduced_value": "1e0",
+  "rel_error": 1.0000010000297558e-06,
+  "verdict": "CONFIRMED",
+  "note": "Returns 1.0 vs true 0.999999. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "statrs",
+  "dist": "special",
+  "fn": "lbeta",
+  "params": [
+   0.001,
+   100000000.0
+  ],
+  "x": null,
+  "truth": "6.888758204644896295836388",
+  "reproduced_value": "6.888757944107056e0",
+  "rel_error": 3.78207265942504e-08,
+  "verdict": "CONFIRMED",
+  "note": "lgamma cancellation; rel err 3.8e-8 (marginal but >1e-8). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Gonum",
+  "dist": "special",
+  "fn": "erfcinv",
+  "params": [
+   1e-20
+  ],
+  "x": null,
+  "truth": "6.601580622355142565624346",
+  "reproduced_value": "+Inf",
+  "rel_error": "inf",
+  "verdict": "NOT-REPRODUCED",
+  "note": "MISATTRIBUTED: Gonum v0.17.0 has no erfcinv. The harness (runners/go/main.go) calls Go standard library math.Erfcinv, which returns +Inf (computes Erfinv(1-x)). The bug is in Go's stdlib, not Gonum."
+ },
+ {
+  "library": "Gonum",
+  "dist": "t",
+  "fn": "ppf",
+  "params": [
+   100000.0
+  ],
+  "x": 1e-30,
+  "truth": "-11.46782102116170118677622",
+  "reproduced_value": "-3.001199635935769e+10",
+  "rel_error": 2617061802.107688,
+  "verdict": "CONFIRMED",
+  "note": "StudentsT quantile at nu=1e5, p=1e-30 returns -3e10 vs -11.47. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Gonum",
+  "dist": "chi2",
+  "fn": "ppf",
+  "params": [
+   0.1
+  ],
+  "x": 0.1,
+  "truth": "1.168926411457304224794277e-20",
+  "reproduced_value": "2.0456370313836048e-16",
+  "rel_error": 17499.135263718636,
+  "verdict": "CONFIRMED",
+  "note": "GammaIncRegInv(0.05,0.1) inaccurate in deep lower tail (1e-16 vs 1.17e-20); GammaIncRegInv doc only mentions NaN on non-convergence. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Gonum",
+  "dist": "gamma",
+  "fn": "ppf",
+  "params": [
+   0.5,
+   2
+  ],
+  "x": 1e-15,
+  "truth": "1.570796326794896863350035e-30",
+  "reproduced_value": "0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "GammaIncRegInv(0.5,1e-15) returns 0 for true 7.85e-31 (scaled 1.57e-30); doc says 'should return a positive number'. Gonum Gamma Beta is rate (used 0.5 for scale 2). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Gonum",
+  "dist": "f",
+  "fn": "sf",
+  "params": [
+   1,
+   1
+  ],
+  "x": 4.052846675025408e+19,
+  "truth": "1.000000082740371014383525e-10",
+  "reproduced_value": "0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "Survival = 1 - CDF (cancellation) -> 0 vs 1e-10. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Gonum",
+  "dist": "poisson",
+  "fn": "sf",
+  "params": [
+   0.01
+  ],
+  "x": 6,
+  "truth": "1.966842802553350232940144e-18",
+  "reproduced_value": "0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "Survival = 1 - CDF -> 0 vs 1.97e-18. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Gonum",
+  "dist": "beta",
+  "fn": "sf",
+  "params": [
+   0.01,
+   0.01
+  ],
+  "x": 6.428119935718613e-23,
+  "truth": "0.7000000000000000108862442",
+  "reproduced_value": "1",
+  "rel_error": 0.42857142857142855,
+  "verdict": "CONFIRMED",
+  "note": "Survival uses RegIncBeta(b,a,1-x); 1-6.4e-23 rounds to 1 -> 1 vs 0.7. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Gonum",
+  "dist": "binomial",
+  "fn": "sf",
+  "params": [
+   20000,
+   0.9
+  ],
+  "x": 18339,
+  "truth": "1.048405513706582910799325e-16",
+  "reproduced_value": "1.1102230246251565e-16",
+  "rel_error": 0.05896335922540225,
+  "verdict": "CONFIRMED",
+  "note": "Survival = 1 - CDF -> 1.11e-16 (one ulp) vs 1.048e-16. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Gonum",
+  "dist": "f",
+  "fn": "cdf",
+  "params": [
+   0.5,
+   0.7
+  ],
+  "x": 2.1276209499711308e+16,
+  "truth": "0.9999989999999999712443326",
+  "reproduced_value": "1",
+  "rel_error": 1.0000010000297558e-06,
+  "verdict": "CONFIRMED",
+  "note": "Returns 1 vs 0.999999. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Gonum",
+  "dist": "special",
+  "fn": "lbeta",
+  "params": [
+   0.001,
+   100000000.0
+  ],
+  "x": null,
+  "truth": "6.888758204644896295836388",
+  "reproduced_value": "6.888758420944214",
+  "rel_error": 3.139888368058942e-08,
+  "verdict": "CONFIRMED",
+  "note": "Lbeta cancellation; rel err 3.1e-8 (marginal but >1e-8). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Commons Math 3",
+  "dist": "normal",
+  "fn": "ppf",
+  "params": [
+   0,
+   1
+  ],
+  "x": 1e-30,
+  "truth": "-11.46402468844361571976697",
+  "reproduced_value": "-Infinity",
+  "rel_error": "inf",
+  "verdict": "CONFIRMED",
+  "note": "inverseCumulativeProbability uses erfInv(2p-1) -> -Infinity (cancellation). Normal overrides the solver, so the 1e-9 accuracy note does not apply. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Commons Math 3",
+  "dist": "special",
+  "fn": "erfcinv",
+  "params": [
+   1e-20
+  ],
+  "x": null,
+  "truth": "6.601580622355142565624346",
+  "reproduced_value": "Infinity",
+  "rel_error": "inf",
+  "verdict": "CONFIRMED",
+  "note": "erfcInv(x) is implemented as erfInv(1-x) -> +Infinity; javadoc promises 't such that x = erfc(t)'. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Commons Math 3",
+  "dist": "t",
+  "fn": "ppf",
+  "params": [
+   100000.0
+  ],
+  "x": 1e-30,
+  "truth": "-11.46782102116170118677622",
+  "reproduced_value": "-5.0000500007500125E14",
+  "rel_error": 43600697913956.35,
+  "verdict": "CONFIRMED",
+  "note": "Generic solver path: Chebyshev bracket [-1e15,...] and the Brent solver's function-value accuracy (1e-15) accepts the first iterate since |cdf-p|<1e-15; error 5e14 is far beyond the documented 1e-9 absolute accuracy. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Commons Math 3",
+  "dist": "beta",
+  "fn": "ppf",
+  "params": [
+   0.01,
+   0.01
+  ],
+  "x": 0.3,
+  "truth": "6.428119935718612424247993e-23",
+  "reproduced_value": "1.1175870895385756E-9",
+  "rel_error": 17385909110508.438,
+  "verdict": "DOCUMENTED-LIMITATION",
+  "note": "Commons Math 3 AbstractRealDistribution inverse uses a Brent solver with constructor-documented 'maximum absolute error in inverse cumulative probability estimates' DEFAULT_INVERSE_ABSOLUTE_ACCURACY=1e-9 (configurable); abs err 1.1e-9 is of the documented order (Brent stops at ~2x abs tol). Passing inverseCumAccuracy=1e-30 gives 6.4281199339e-23 (correct). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Commons Math 3",
+  "dist": "gamma",
+  "fn": "ppf",
+  "params": [
+   0.01,
+   1
+  ],
+  "x": 0.7,
+  "truth": "1.830952456380833436642698e-16",
+  "reproduced_value": "1.7322583311843142E-9",
+  "rel_error": 9460967.389143191,
+  "verdict": "DOCUMENTED-LIMITATION",
+  "note": "Commons Math 3 AbstractRealDistribution inverse uses a Brent solver with constructor-documented 'maximum absolute error in inverse cumulative probability estimates' DEFAULT_INVERSE_ABSOLUTE_ACCURACY=1e-9 (configurable); abs err 1.7e-9 is of the documented order. With inverseCumAccuracy=1e-30 returns 1.83095245638e-16 (correct). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Commons Math 3",
+  "dist": "chi2",
+  "fn": "ppf",
+  "params": [
+   0.1
+  ],
+  "x": 0.3,
+  "truth": "4.075794377465328772678252e-11",
+  "reproduced_value": "1.6081158072584933E-9",
+  "rel_error": 38.45527321372269,
+  "verdict": "DOCUMENTED-LIMITATION",
+  "note": "Commons Math 3 AbstractRealDistribution inverse uses a Brent solver with constructor-documented 'maximum absolute error in inverse cumulative probability estimates' DEFAULT_INVERSE_ABSOLUTE_ACCURACY=1e-9 (configurable); abs err 1.6e-9 of documented order. With inverseCumAccuracy=1e-30 returns 4.0757943774653e-11 (correct). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Commons Math 3",
+  "dist": "chi2",
+  "fn": "pdf",
+  "params": [
+   0.1
+  ],
+  "x": 1.1689264114573042e-20,
+  "truth": "427742922992601811.4658113",
+  "reproduced_value": "0.0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "density returns 0.0 for true 4.28e17 at tiny x (shape 0.05 < 1); undocumented. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Commons Math 3",
+  "dist": "gamma",
+  "fn": "pdf",
+  "params": [
+   0.01,
+   1
+  ],
+  "x": 1.8309524563808333e-16,
+  "truth": "38231467865837.45530824449",
+  "reproduced_value": "0.0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "density returns 0.0 for true 3.82e13; undocumented. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Commons Math 3",
+  "dist": "f",
+  "fn": "ppf",
+  "params": [
+   1,
+   1
+  ],
+  "x": 1e-15,
+  "truth": "2.467401100272340038169401e-30",
+  "reproduced_value": "0.0",
+  "rel_error": 1.0,
+  "verdict": "DOCUMENTED-LIMITATION",
+  "note": "Commons Math 3 AbstractRealDistribution inverse uses a Brent solver with constructor-documented 'maximum absolute error in inverse cumulative probability estimates' DEFAULT_INVERSE_ABSOLUTE_ACCURACY=1e-9 (configurable); returned 0.0 has absolute error 2.5e-30, well within the documented absolute accuracy (function-value tolerance 1e-15 also accepts the support bound). Relative error is 100% but the API documents absolute, not relative, accuracy. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Commons Math 3",
+  "dist": "binomial",
+  "fn": "cdf",
+  "params": [
+   1000,
+   0.5
+  ],
+  "x": 373,
+  "truth": "4.362825633849539655342956e-16",
+  "reproduced_value": "4.440892098500626E-16",
+  "rel_error": 0.017893555966435576,
+  "verdict": "CONFIRMED",
+  "note": "cdf = 1 - regularizedBeta(...) cancellation -> 4.44e-16 vs 4.363e-16 (rel 1.8%). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Commons Math 3",
+  "dist": "f",
+  "fn": "cdf",
+  "params": [
+   0.5,
+   0.7
+  ],
+  "x": 2.1276209499711308e+16,
+  "truth": "0.9999989999999999712443326",
+  "reproduced_value": "1.0",
+  "rel_error": 1.0000010000297558e-06,
+  "verdict": "CONFIRMED",
+  "note": "Returns 1.0 vs 0.999999. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Math.NET Numerics",
+  "dist": "t",
+  "fn": "ppf",
+  "params": [
+   0.5
+  ],
+  "x": 1e-15,
+  "truth": "-1.028491156316339852006807e+29",
+  "reproduced_value": "ERR:NonConvergenceException The algorithm has failed, exceeded the number of iterations allowed or there is no root within the provided bounds.",
+  "rel_error": "inf",
+  "verdict": "DOCUMENTED-LIMITATION",
+  "note": "Math.NET XML doc remarks on this InverseCumulativeDistribution: 'WARNING: currently not an explicit implementation, hence slow and unreliable.' Throws NonConvergenceException. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Math.NET Numerics",
+  "dist": "f",
+  "fn": "ppf",
+  "params": [
+   1,
+   1
+  ],
+  "x": 0.999,
+  "truth": "405284.0679028481926496499",
+  "reproduced_value": "ERR:NonConvergenceException The algorithm has failed, exceeded the number of iterations allowed or there is no root within the provided bounds.",
+  "rel_error": "inf",
+  "verdict": "DOCUMENTED-LIMITATION",
+  "note": "Math.NET XML doc remarks on this InverseCumulativeDistribution: 'WARNING: currently not an explicit implementation, hence slow and unreliable.' Throws NonConvergenceException at p=0.999 (true 405284.07). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Math.NET Numerics",
+  "dist": "f",
+  "fn": "pdf",
+  "params": [
+   30,
+   3
+  ],
+  "x": 2718399561.4276676,
+  "truth": "5.513542247972248654642466e-24",
+  "reproduced_value": "NaN",
+  "rel_error": "inf",
+  "verdict": "CONFIRMED",
+  "note": "Density returns NaN for valid input; no doc caveat on Density. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Math.NET Numerics",
+  "dist": "beta",
+  "fn": "ppf",
+  "params": [
+   0.01,
+   0.01
+  ],
+  "x": 0.3,
+  "truth": "6.428119935718612424247993e-23",
+  "reproduced_value": "6.603519551225365E-13",
+  "rel_error": 10272863009.119217,
+  "verdict": "DOCUMENTED-LIMITATION",
+  "note": "Math.NET XML doc remarks on this InverseCumulativeDistribution: 'WARNING: currently not an explicit implementation, hence slow and unreliable.' Returns 6.6e-13 vs 6.43e-23. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Math.NET Numerics",
+  "dist": "chi2",
+  "fn": "ppf",
+  "params": [
+   0.1
+  ],
+  "x": 0.1,
+  "truth": "1.168926411457304224794277e-20",
+  "reproduced_value": "2.2204460492503147E-15",
+  "rel_error": 189955.01669074083,
+  "verdict": "CONFIRMED",
+  "note": "ChiSquared InverseCumulativeDistribution has no warning remark; returns 2.2e-15 vs 1.17e-20. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Math.NET Numerics",
+  "dist": "gamma",
+  "fn": "ppf",
+  "params": [
+   0.5,
+   2
+  ],
+  "x": 1e-10,
+  "truth": "1.57079632679489673369467e-20",
+  "reproduced_value": "2.220446049250311E-15",
+  "rel_error": 141356.98584282282,
+  "verdict": "CONFIRMED",
+  "note": "Gamma InverseCumulativeDistribution has no warning remark; returns 2.2e-15 vs 1.57e-20 (Math.NET Gamma uses rate; used rate 0.5 for scale 2). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Math.NET Numerics",
+  "dist": "chi2",
+  "fn": "cdf",
+  "params": [
+   0.1
+  ],
+  "x": 1.1689264114573042e-20,
+  "truth": "0.1000000000000000054950011",
+  "reproduced_value": "0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "GammaLowerRegularized(0.05, 5.8e-21) returns 0 for true 0.1; undocumented. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Math.NET Numerics",
+  "dist": "gamma",
+  "fn": "cdf",
+  "params": [
+   0.01,
+   1
+  ],
+  "x": 1.8309524563808333e-16,
+  "truth": "0.6999999999999999551605582",
+  "reproduced_value": "0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "GammaLowerRegularized(0.01, 1.8e-16) returns 0 for true 0.7. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Math.NET Numerics",
+  "dist": "poisson",
+  "fn": "cdf",
+  "params": [
+   100
+  ],
+  "x": 20,
+  "truth": "1.905558742030011943202184e-22",
+  "reproduced_value": "0",
+  "rel_error": 1.0,
+  "verdict": "CONFIRMED",
+  "note": "Poisson CDF returns 0 for true 1.9e-22 (GammaUpperRegularized(21,100) alone gives correct 1.9056e-22, so CDF evidently uses 1-P cancellation). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Math.NET Numerics",
+  "dist": "f",
+  "fn": "cdf",
+  "params": [
+   0.5,
+   0.7
+  ],
+  "x": 2.1276209499711308e+16,
+  "truth": "0.9999989999999999712443326",
+  "reproduced_value": "1",
+  "rel_error": 1.0000010000297558e-06,
+  "verdict": "CONFIRMED",
+  "note": "Returns 1 vs 0.999999. Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ },
+ {
+  "library": "Math.NET Numerics",
+  "dist": "special",
+  "fn": "lbeta",
+  "params": [
+   0.001,
+   100000000.0
+  ],
+  "x": null,
+  "truth": "6.888758204644896295836388",
+  "reproduced_value": "6.888757944107056",
+  "rel_error": 3.78207265942504e-08,
+  "verdict": "CONFIRMED",
+  "note": "BetaLn lgamma cancellation; rel err 3.8e-8 (marginal but >1e-8). Reproduced exactly with independent call; truth from mpmath (80 dps), cross-checked vs scipy."
+ }
+]
