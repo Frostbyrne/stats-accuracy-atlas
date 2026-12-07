@@ -105,21 +105,32 @@ def main():
         src = os.path.join(td, "cases.fods")
         open(src, "w").write(fods)
         prof = "file://" + os.path.join(td, "profile")
-        subprocess.run([soffice, f"-env:UserInstallation={prof}", "--headless", "--calc", "--convert-to",
-                        "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,false,false,false",
-                        "--outdir", td, src], check=True, capture_output=True, timeout=1800)
+        # Re-save as flat ODS: LibreOffice stores each computed value at full (round-trip) precision
+        # in office:value, whereas its CSV writer rounds to 15 significant digits.
+        outdir = os.path.join(td, "out")
+        os.makedirs(outdir)
+        subprocess.run([soffice, f"-env:UserInstallation={prof}", "--headless", "--calc", "--convert-to", "fods",
+                        "--outdir", outdir, src], check=True, capture_output=True, timeout=1800)
+        import xml.etree.ElementTree as ET
+        NS = {"office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
+              "table": "urn:oasis:names:tc:opendocument:xmlns:table:1.0",
+              "text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0"}
+        O = "{%s}" % NS["office"]
+        root = ET.parse(os.path.join(outdir, "cases.fods")).getroot()
         out = {}
-        with open(os.path.join(td, "cases.csv"), newline="") as fh:
-            for rec in csv.reader(fh):
-                if len(rec) < 2 or not rec[0].strip():
-                    continue
-                cid = str(int(float(rec[0])))
-                v = rec[1].strip()
-                try:
-                    f = float(v)
-                    out[cid] = f if f == f and abs(f) != float("inf") else str(f)
-                except ValueError:
-                    out[cid] = "ERR:" + v
+        for row in root.iter("{%s}table-row" % NS["table"]):
+            cells = row.findall("table:table-cell", NS)
+            if len(cells) < 2 or cells[0].get(O + "value") is None:
+                continue
+            cid = str(int(float(cells[0].get(O + "value"))))
+            c = cells[1]
+            v = c.get(O + "value")
+            if v is not None and c.get(O + "value-type") == "float":
+                f = float(v)
+                out[cid] = f if f == f and abs(f) != float("inf") else str(f)
+            else:
+                txt = "".join(c.itertext()).strip()
+                out[cid] = "ERR:" + (txt or "no value")
     json.dump(out, open(out_path, "w"))
     print(f"{len(rows)} formulas, {len(out)} results")
 
