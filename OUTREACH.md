@@ -43,6 +43,7 @@ Disclosure text used in every post:
 | GSL 2.8: gamma/chi² and beta inverse CDFs fail (NaN + error), `tdist_Pinv(p, 1)` cancellation | **Fixed in GSL 2.9** (released 2026-11-30): verified locally that all six cases return correct values. Nothing to file. |
 | R 4.6.2: `qf` returns 0 / loses digits for small p | Known to R core: `src/nmath/qf.c` carries `// FIXME: (1/qb - 1) = (1 - qb)/qb; if we know qb ~= 1, should use other tail`. R's Bugzilla also requires an account. Not filed. |
 | Python 3.12 `statistics.NormalDist.cdf` lower tail | Already fixed in Python 3.14. Nothing to file. |
+| LibreOffice Calc 26.2.7.3: `F.INV`/`F.DIST` small-argument and `T.INV` large-df tail failures | No open duplicate found in Bugzilla (searched FINV, F.INV, TINV, T.INV, FDIST, F.DIST; the related #37218 `TINV(0.05;100000)` Err:502 was fixed long ago). Filing needs a Bugzilla account. Ready-to-file text is below. |
 | Commons Math 3 (t inverse tail, `erfcInv`, normal inverse tail, gamma density) | Apache JIRA requires an account. Commons Math 3 is in maintenance mode, and its successor Commons Statistics passes every core case. Ready-to-file text is below for a human to submit if desired. |
 
 ## Ready to file (needs a human account)
@@ -64,6 +65,27 @@ new GammaDistribution(0.01, 1).density(1.8309524563808333E-16)  -> 0.0          
 True values: mpmath at 60 digits. Standalone repros:
 https://github.com/Frostbyrne/stats-accuracy-atlas/tree/main/repros/commons-math3
 Commons Statistics 1.3 returns correct values for all four.
+```
+
+### LibreOffice Calc 26.2.7.3 (https://bugs.documentfoundation.org/, component Calc)
+
+**Title:** FORMCELLS: F.INV / F.DIST lose all accuracy near 0; T.INV returns -50000 for large df in the far tail
+
+**Body:**
+
+```
+LibreOffice 26.2.7.3 (headless, Linux x86-64):
+
+=F.INV(1E-15;1;1)                    -> 1.11022302462516E-16   true: 2.4674011002723400E-30  (F(1,1) quantile = tan(pi*p/2)^2)
+=F.DIST(2.46740110027234E-30;1;1;1)  -> 0                      true: 1.0000000000000001E-15  (F(1,1) cdf = (2/pi)*atan(sqrt(x)))
+=T.INV(1E-30;100000)                 -> -50000                 true: -11.467821021161701
+
+F.INV appears to stop at an absolute tolerance near 1.1e-16, so quantiles below that are lost.
+F.DIST returns 0 for tiny x, where the true probability is small but representable. T.INV returns
+exactly -50000, which looks like the bound of the search interval being returned instead of a
+converged root. The related bug 37218 (TINV(0.05;100000) gave Err:502) was fixed; this is the
+far-tail case. True values: mpmath at 60 digits.
+Standalone repros (run on CI): https://github.com/Frostbyrne/stats-accuracy-atlas/tree/main/repros/libreoffice-calc
 ```
 
 ## Discoverability and citability (done)

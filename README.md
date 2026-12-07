@@ -4,7 +4,7 @@
 
 This is a living, cross-language benchmark of statistical distribution functions (CDF, survival
 function/p-value, quantile, density) and the special functions underneath them (erf, incomplete
-gamma/beta, log-gamma). It covers fifteen widely used libraries in nine languages, all checked against
+gamma/beta, log-gamma). It covers sixteen widely used libraries in nine programming languages plus a spreadsheet, all checked against
 references computed to 50 significant digits with [mpmath](https://mpmath.org).
 
 | Library | Language |
@@ -19,6 +19,7 @@ references computed to 50 significant digits with [mpmath](https://mpmath.org).
 | Gonum, Go standard library `math` | Go |
 | Apache Commons Statistics, Apache Commons Math 3 | Java |
 | Math.NET Numerics | C# |
+| LibreOffice Calc (headless, cell formulas) | Spreadsheet |
 
 **Results page:** see the GitHub Pages site for this repository (link in the sidebar). It has
 a summary table, a function × library heatmap, and a failure explorer that gives a copy-pasteable
@@ -30,7 +31,7 @@ are appended to [`history.jsonl`](history.jsonl).
 
 **Minimal reproductions:** every headline bug has a standalone program in [`repros/`](repros/)
 that uses only the affected library at its pinned version. CI re-runs them on clean runners
-([`repros.yml`](.github/workflows/repros.yml)), and all 22 original headline bugs reproduce.
+([`repros.yml`](.github/workflows/repros.yml)), and all 26 reproduce.
 Upstream reports filed for verified bugs, and fix PRs for three of them (stdlib-js #17226, statrs #486, Math.NET #1165), are logged in [`OUTREACH.md`](OUTREACH.md).
 
 **Cite:** see [`CITATION.cff`](CITATION.cff) and the preprint in [`paper/`](paper/) (the PDF is
@@ -83,6 +84,9 @@ always shows the current state.
 | Gonum 0.17.0 | `Poisson{Lambda: 0.01}.Survival(6)` | 0 | 1.97e-18 |
 | Distributions.jl 0.25.136 (StatsFuns 2.3.1) | `cdf(TDist(1.0), -3.18e9)` | **0** | 1.0e-10 |
 | R 4.6.2 | `qf(1e-10, 1, 1)` | **0** | 2.467e-20 (known: FIXME in `src/nmath/qf.c`) |
+| LibreOffice Calc 26.2.7.3 | `=F.INV(1E-15;1;1)` | 1.11e-16 | 2.467e-30 |
+| LibreOffice Calc 26.2.7.3 | `=F.DIST(2.4674E-30;1;1;1)` | **0** | 1.0e-15 |
+| LibreOffice Calc 26.2.7.3 | `=T.INV(1E-30;100000)` | −50000 | −11.468 |
 
 **Fixed by recent releases.** The weekly run tracks the latest release of every library, and
 this has already caught real fixes. GSL 2.9 (released 2026-11-30) returns correct values for every

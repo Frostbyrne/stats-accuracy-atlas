@@ -5,7 +5,7 @@ title: "Stats Accuracy Atlas: a living cross-language accuracy benchmark of stat
 abstract: >-
   An open, continuously updated benchmark of the accuracy of statistical distribution
   functions (CDF, survival function, density, quantile) and the special functions beneath
-  them, across widely used libraries in Python, R, Julia, C, C++, JavaScript, Rust, Go, Java and C#. Every
+  them, across widely used libraries in Python, R, Julia, C, C++, JavaScript, Rust, Go, Java and C#, plus the LibreOffice Calc spreadsheet. Every
   result is compared with a reference computed to 50 significant digits with mpmath at
   exactly representable double inputs. A scheduled workflow re-runs the benchmark every week
   against each library's latest release. The test vectors are published as plain JSON for use
@@ -16,7 +16,7 @@ authors:
 repository-code: "https://github.com/Frostbyrne/stats-accuracy-atlas"
 url: "https://frostbyrne.github.io/stats-accuracy-atlas/"
 license: MIT
-version: 1.0.0
+version: 1.1.0
 date-released: "2026-12-07"
 keywords:
   - numerical accuracy
