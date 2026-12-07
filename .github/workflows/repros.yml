@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: repros-${{ github.ref }}
-  cancel-in-progress: true
+  group: atlas-aux   # shared by repros + paper: with weekly, at most 2 concurrent jobs
+  cancel-in-progress: false
 jobs:
   repros:
     runs-on: ubuntu-latest

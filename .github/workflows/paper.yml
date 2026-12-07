@@ -11,8 +11,8 @@ on:
 permissions:
   contents: write   # needed only to attach the PDF to a release
 concurrency:
-  group: paper-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: atlas-aux   # shared by repros + paper: with weekly, at most 2 concurrent jobs
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
