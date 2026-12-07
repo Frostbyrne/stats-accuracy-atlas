@@ -243,10 +243,12 @@ def main():
     M["RepoURL"] = "\\url{" + (D.get("repo") or "https://github.com/Frostbyrne/stats-accuracy-atlas") + "}"
 
     # ----------------------------------------------------------------- libraries
-    langs = sorted({L["lang"] for L in libs})
+    langs = sorted({L["lang"] for L in libs} - {"Spreadsheet"})
     M["NLibs"] = str(len(libs))
     M["NLangs"] = str(len(langs))
     M["LangList"] = tex_escape(join_names(langs))
+    M["SpreadsheetClause"] = (" plus a spreadsheet application (LibreOffice Calc)"
+                              if any(L["lang"] == "Spreadsheet" for L in libs) else "")
     rows_all = sum(L["n_core"] + L["n_extreme"] for L in libs)
     M["NEvaluations"] = fmt_int(rows_all)
     M["NCoreEvaluations"] = fmt_int(sum(L["n_core"] for L in libs))

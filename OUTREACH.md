@@ -69,7 +69,7 @@ Commons Statistics 1.3 returns correct values for all four.
 
 ### LibreOffice Calc 26.2.7.3 (https://bugs.documentfoundation.org/, component Calc)
 
-**Title:** FORMCELLS: F.INV / F.DIST lose all accuracy near 0; T.INV returns -50000 for large df in the far tail
+**Title:** FORMULA: F.INV / F.DIST lose all accuracy near 0; T.INV returns -50000 for large df in the far tail
 
 **Body:**
 

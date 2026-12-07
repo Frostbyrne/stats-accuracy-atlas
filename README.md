@@ -4,7 +4,7 @@
 
 This is a living, cross-language benchmark of statistical distribution functions (CDF, survival
 function/p-value, quantile, density) and the special functions underneath them (erf, incomplete
-gamma/beta, log-gamma). It covers sixteen widely used libraries in nine programming languages plus a spreadsheet, all checked against
+gamma/beta, log-gamma). It covers sixteen widely used libraries in ten programming languages plus a spreadsheet, all checked against
 references computed to 50 significant digits with [mpmath](https://mpmath.org).
 
 | Library | Language |
