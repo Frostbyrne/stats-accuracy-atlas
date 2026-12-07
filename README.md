@@ -31,7 +31,7 @@ are appended to [`history.jsonl`](history.jsonl).
 **Minimal reproductions:** every headline bug has a standalone program in [`repros/`](repros/)
 that uses only the affected library at its pinned version. CI re-runs them on clean runners
 ([`repros.yml`](.github/workflows/repros.yml)), and all 22 original headline bugs reproduce.
-Upstream reports filed for verified bugs are logged in [`OUTREACH.md`](OUTREACH.md).
+Upstream reports filed for verified bugs, and fix PRs for three of them (stdlib-js #17226, statrs #486, Math.NET #1165), are logged in [`OUTREACH.md`](OUTREACH.md).
 
 **Cite:** see [`CITATION.cff`](CITATION.cff) and the preprint in [`paper/`](paper/) (the PDF is
 built by CI and attached to each release).

@@ -26,6 +26,9 @@ Disclosure text used in every post:
 | 2026-12-07 | jstat/jstat | comment on #293 | poisson.cdf(180,100) and binomial.pdf(17660,20000,0.9) → NaN (same factorial overflow) | https://github.com/jstat/jstat/issues/293#issuecomment-7472554798 | posted |
 | 2026-12-07 | jstat/jstat | new issue | Inaccurate inverses: beta.inv median, chisquare/gamma.inv and normal.inv tails | https://github.com/jstat/jstat/issues/302 | open |
 | 2026-12-07 | stdlib-js/stdlib | new issue | normal.quantile → −Infinity for p < ~1.1e-16 (`erfinv(2p−1)`; fix via `erfcinv(2p)`) | https://github.com/stdlib-js/stdlib/issues/17225 | open |
+| 2026-12-07 | stdlib-js/stdlib | **fix PR** for #17225 | normal.quantile: use `erfcinv(2p)` for p < 0.5 (JS, factory, C) + mpmath-checked regression tests | https://github.com/stdlib-js/stdlib/pull/17226 | open |
+| 2026-12-07 | statrs-dev/statrs | **fix PR** for #485 | Gamma/ChiSquared `inverse_cdf`: purely relative stop, geometric bisection, bracket-halving safeguard; 838+195 tests pass; Atlas wrong results 141→113 | https://github.com/statrs-dev/statrs/pull/486 | open |
+| 2026-12-07 | mathnet/mathnet-numerics | **fix PR** for #1164 | `GammaLowerRegularized`: exact zero checks instead of `AlmostEqual(0)`; 8 new mpmath tests; 3864 tests pass | https://github.com/mathnet/mathnet-numerics/pull/1165 | open |
 
 ## Not filed (with reason)
 
