@@ -64,6 +64,11 @@ if command -v Rscript >/dev/null; then
   for f in "$HERE/r"/*.R; do s=$(basename "$f" .R); cd "$HERE/r"; run "r/$s" Rscript --vanilla "$s.R"; done
 else echo "Rscript not found: skipping R repros" | tee -a "$LOG"; fi
 
+# --- LibreOffice Calc (headless) ---------------------------------------------------------------
+if command -v soffice >/dev/null; then
+  for f in "$HERE/libreoffice-calc"/*-*.py; do s=$(basename "$f" .py); cd "$HERE/libreoffice-calc"; run "libreoffice-calc/$s" python3 "$s.py"; done
+else echo "soffice not found: skipping LibreOffice Calc repros" | tee -a "$LOG"; fi
+
 # --- Java (Apache Commons Math 3.6.1, jar from Maven Central, checksum-verified) --------------
 cd "$HERE/commons-math3"
 JAR=lib/commons-math3-3.6.1.jar

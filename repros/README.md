@@ -86,3 +86,10 @@ Versions are pinned exactly: npm `package.json` and lockfiles, `statrs = "=0.19.
 `Cargo.toml` plus `Cargo.lock`, `go.mod`/`go.sum`, the Maven Central jar with a SHA-256 check in
 `run_all.sh`, and `#:package MathNet.Numerics@5.0.0`. The JavaScript, Go, Java and .NET repros
 print the version they actually loaded at run time. The statrs repros print the pinned version.
+
+### LibreOffice Calc (headless)
+
+`libreoffice-calc/*.py` evaluate one cell formula each with headless LibreOffice (`calc_eval.py` writes
+a one-cell flat ODS file, lets Calc compute it, and reads the stored value back):
+`F.INV(1e-15;1;1)` (returns 1.1e-16, true 2.47e-30), `T.INV(1e-30;100000)` (returns −50000, true −11.468)
+and `F.DIST(2.47e-30;1;1;1)` (returns 0, true 1e-15). They require `soffice` on PATH.
