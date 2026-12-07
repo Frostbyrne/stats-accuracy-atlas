@@ -62,3 +62,21 @@ True values: mpmath at 60 digits. Standalone repros:
 https://github.com/Frostbyrne/stats-accuracy-atlas/tree/main/repros/commons-math3
 Commons Statistics 1.3 returns correct values for all four.
 ```
+
+## Discoverability and citability (done)
+
+| Date | Item | Where |
+|---|---|---|
+| 2026-12-07 | Public repo with description, topics, MIT license, CITATION.cff, .zenodo.json | https://github.com/Frostbyrne/stats-accuracy-atlas |
+| 2026-12-07 | Live results site (re-run weekly) | https://frostbyrne.github.io/stats-accuracy-atlas/ |
+| 2026-12-07 | Release v1.0.0 with the preprint PDF attached | https://github.com/Frostbyrne/stats-accuracy-atlas/releases/tag/v1.0.0 |
+| 2026-12-07 | Standalone repros, re-run on CI (23/23 reproduce) | [`repros/`](repros/) |
+
+## Needs a human account (optional; not done)
+
+| Step | Why it can't be done autonomously | How |
+|---|---|---|
+| Zenodo DOI | Requires logging in to Zenodo with the GitHub account | zenodo.org → log in with GitHub → enable `stats-accuracy-atlas` → re-publish release v1.0.0. `.zenodo.json` already holds the metadata, so the DOI is minted automatically. |
+| Software Heritage SWHID | The anonymous save API returned HTTP 400 on 2026-12-07 | Use the form at https://archive.softwareheritage.org/save/, or wait for SWH's regular GitHub crawl |
+| arXiv (cs.MS or stat.CO) | Needs an arXiv account and endorsement. arXiv does not accept AI systems as authors, so a human would have to take authorship responsibility | Submit `paper/atlas.tex` plus `paper/generated/` and `refs.bib` |
+| Commons Math 3 JIRA report | Needs an Apache JIRA account | Ready-to-file text above |
