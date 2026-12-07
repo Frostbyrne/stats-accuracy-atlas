@@ -4,12 +4,16 @@
 
 This is a living, cross-language benchmark of statistical distribution functions (CDF, survival
 function/p-value, quantile, density) and the special functions underneath them (erf, incomplete
-gamma/beta, log-gamma). It covers ten widely used libraries in six languages, all checked against
+gamma/beta, log-gamma). It covers fifteen widely used libraries in nine languages, all checked against
 references computed to 50 significant digits with [mpmath](https://mpmath.org).
 
 | Library | Language |
 |---|---|
-| SciPy | Python |
+| SciPy, Python standard library (`statistics`, `math`) | Python |
+| R base `stats` | R |
+| Distributions.jl / SpecialFunctions.jl | Julia |
+| Boost.Math | C++ |
+| GNU Scientific Library (GSL) | C |
 | stdlib-js, jStat, simple-statistics | JavaScript |
 | statrs | Rust |
 | Gonum, Go standard library `math` | Go |
@@ -23,6 +27,14 @@ reproduction snippet in each library's own language for every wrong result.
 A scheduled GitHub Action re-runs everything **every Monday against each library's latest
 release**, so fixes show up and regressions surface without anyone doing anything. Per-run scores
 are appended to [`history.jsonl`](history.jsonl).
+
+**Minimal reproductions:** every headline bug has a standalone program in [`repros/`](repros/)
+that uses only the affected library at its pinned version. CI re-runs them on clean runners
+([`repros.yml`](.github/workflows/repros.yml)), and all 22 original headline bugs reproduce.
+Upstream reports filed for verified bugs are logged in [`OUTREACH.md`](OUTREACH.md).
+
+**Cite:** see [`CITATION.cff`](CITATION.cff) and the preprint in [`paper/`](paper/) (the PDF is
+built by CI and attached to each release).
 
 ## Why
 
@@ -52,6 +64,10 @@ always shows the current state.
 | stdlib-js (stats-base-dists 0.3.1) | `gamma.cdf(1016.338…, 1000, 1)` | 0.69395 | 0.70000 (known: #16533) |
 | Math.NET 5.0.0 | `new Gamma(0.01, 1).CumulativeDistribution(1.83e-16)` (70th percentile) | **0** | 0.7 |
 | Math.NET 5.0.0 | `new ChiSquared(0.1).CumulativeDistribution(1.17e-20)` | **0** | 0.1 |
+| GSL 2.8 | `gsl_cdf_gamma_Pinv(0.7, 0.01, 1)` | **NaN** + error | 1.831e-16 |
+| GSL 2.8 | `gsl_cdf_chisq_Pinv(0.3, 0.1)` | **NaN** + error | 4.076e-11 |
+| Distributions.jl 0.25.136 (StatsFuns 2.3.1) | `cdf(TDist(1.0), -318309.886…)` | 1.0000028e-6 | 1.0e-6 |
+| Distributions.jl 0.25.136 (StatsFuns 2.3.1) | `ccdf(FDist(1.0, 1.0), 4.05e11)` | 9.99992e-7 | 1.0e-6 |
 | Commons Math 3.6.1 | `new GammaDistribution(0.01, 1).density(1.83e-16)` | **0** | 3.823e13 |
 
 **Tail failures** (p-values and quantiles between 10⁻³⁰ and 10⁻⁶):
@@ -67,9 +83,12 @@ always shows the current state.
 | stdlib-js, Commons Math 3, simple-statistics | normal quantile at p = 1e-30 | **−Infinity** | −11.464 |
 | jStat 1.9.6 | `jStat.normal.inv(1e-30, 0, 1)` | −11.370 | −11.464 |
 | Gonum 0.17.0 | `Poisson{Lambda: 0.01}.Survival(6)` | 0 | 1.97e-18 |
+| GSL 2.8 | `gsl_cdf_tdist_Pinv(1e-10, 1)` | −3183097229.9 | −3183098861.8 |
+| GSL 2.8 | `gsl_cdf_gamma_Pinv(1e-30, 1000, 1)` | **NaN** + error | 679.63 |
+| Distributions.jl 0.25.136 (StatsFuns 2.3.1) | `cdf(TDist(1.0), -3.18e9)` | **0** | 1.0e-10 |
 
-**Clean results:** SciPy 1.18.1 and Apache Commons Statistics 1.3 return **no wrong results in the
-core tier**, with a median of ~16 correct digits. If you're on the JVM, prefer Commons
+**Clean results:** SciPy 1.18.1, Apache Commons Statistics 1.3, Boost.Math 1.91 and the Python
+standard library return **no wrong results in the core tier**, with a median of ~16–17 correct digits. If you're on the JVM, prefer Commons
 Statistics over Commons Math 3. In JavaScript, stdlib-js is far more accurate than jStat or
 simple-statistics (simple-statistics documents its functions as approximations).
 
@@ -100,8 +119,9 @@ marked with † on the site and quote the library's own words.
 
 ### Validation of the harness itself
 
-- SciPy and Apache Commons Statistics, both independently developed, score **0 wrong results in
-  the core tier**. That is strong evidence that the references and parameter conversions are right.
+- Four independently developed libraries (SciPy, Apache Commons Statistics, Boost.Math, Python's
+  standard library) score **0 wrong results in the core tier**. That is strong evidence that the
+  references and parameter conversions are right.
 - During development the controls caught three reference bugs, all fixed: `1 − x` rounding at 50
   digits for beta with x ≈ 10⁻⁷⁰, inexact medians of symmetric distributions, and negative-argument
   lgamma cases that some libraries don't define.
@@ -143,8 +163,11 @@ register it in `run_all.sh`, `analyze.py` (`LIBS`) and `versions.py`.
 
 ## Policy
 
-This project measures and publishes; it does **not** file issues or pull requests with the libraries
-it measures. Maintainers are welcome to use the results and vectors however they like. If you
+This project measures and publishes. For bugs that were independently verified *and* reproduced by a
+minimal standalone program on a clean CI runner, it files at most one upstream report per root cause.
+It searches for existing reports first, respects each project's contribution and AI policies, and
+discloses AI authorship; see [`OUTREACH.md`](OUTREACH.md). Maintainers are welcome to use the results
+and vectors however they like. If you
 believe a reference value is wrong, please open an issue here with the case `id`.
 
 The project was designed, built and verified by an AI assistant (Claude) working autonomously.

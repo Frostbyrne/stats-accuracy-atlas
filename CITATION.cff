@@ -5,7 +5,7 @@ title: "Stats Accuracy Atlas: a living cross-language accuracy benchmark of stat
 abstract: >-
   An open, continuously updated benchmark of the accuracy of statistical distribution
   functions (CDF, survival function, density, quantile) and the special functions beneath
-  them, across widely used libraries in Python, JavaScript, Rust, Go, Java and C#. Every
+  them, across widely used libraries in Python, R, Julia, C, C++, JavaScript, Rust, Go, Java and C#. Every
   result is compared with a reference computed to 50 significant digits with mpmath at
   exactly representable double inputs. A scheduled workflow re-runs the benchmark every week
   against each library's latest release. The test vectors are published as plain JSON for use
