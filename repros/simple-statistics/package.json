@@ -1,0 +1,1 @@
+{ "private": true, "name": "repro-simple-statistics", "dependencies": { "simple-statistics": "8.0.0" } }

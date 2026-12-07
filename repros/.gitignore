@@ -1,0 +1,7 @@
+node_modules/
+statrs/target/
+commons-math3/lib/
+commons-math3/build/
+mathnet/bin/
+mathnet/obj/
+run.log

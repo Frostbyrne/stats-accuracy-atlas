@@ -1,0 +1,25 @@
+[package]
+name = "statrs-repros"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Pinned to the exact release named in the README.
+[dependencies]
+statrs = "=0.19.1"
+
+[[bin]]
+name = "chi2-pdf-inf"
+path = "chi2-pdf-inf.rs"
+[[bin]]
+name = "fisher-pdf-nan"
+path = "fisher-pdf-nan.rs"
+[[bin]]
+name = "erf-half"
+path = "erf-half.rs"
+[[bin]]
+name = "studentst-inv-cdf-tail"
+path = "studentst-inv-cdf-tail.rs"
+[[bin]]
+name = "gamma-inv-cdf-tail"
+path = "gamma-inv-cdf-tail.rs"

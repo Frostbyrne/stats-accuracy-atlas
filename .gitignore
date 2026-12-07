@@ -16,3 +16,11 @@ gen.log
 __pycache__/
 bad.json
 verification.json.tmp
+repros/**/node_modules/
+repros/**/target/
+repros/**/bin/
+repros/**/obj/
+repros/**/*.class
+repros/**/*.jar
+repros/run.log
+repros/**/out/

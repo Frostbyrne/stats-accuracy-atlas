@@ -1,0 +1,61 @@
+name: repros
+
+# Minimal standalone reproductions of every headline bug in README.md.
+# Runs on demand and whenever repros/ changes. Never commits anything.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'repros/**'
+      - '.github/workflows/repros.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  repros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      # Rust: the stable toolchain preinstalled on ubuntu-latest is used.
+      - uses: actions/setup-go@v7
+        with:
+          go-version: 'stable'
+          cache: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Verify hard-coded true values with mpmath
+        run: |
+          python -m pip install --quiet mpmath
+          python repros/truth.py
+
+      - name: Build and run every repro
+        run: JOBS=4 bash repros/run_all.sh
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f repros/RESULTS.md ]; then cat repros/RESULTS.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: repro-results
+          path: |
+            repros/RESULTS.md
+            repros/run.log
+          if-no-files-found: warn

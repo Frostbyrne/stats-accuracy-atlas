@@ -1,0 +1,1 @@
+{ "private": true, "name": "repro-stdlib-js", "dependencies": { "@stdlib/stats-base-dists": "0.3.1" } }
