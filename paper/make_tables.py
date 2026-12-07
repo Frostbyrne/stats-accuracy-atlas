@@ -345,6 +345,18 @@ def main():
     M["NWrongRefs"] = str(sum("WRONG" in v and "REF" in v for v in verdicts))
     M["NClaimLibs"] = str(len({v.get("library") for v in V}))
     M["NRefBugsDev"] = str(HISTORICAL["ref_bugs_found_by_controls"])
+    # second verification round: libraries added later (runners/<lib>/verification.json)
+    import glob
+    V2 = []
+    for f in sorted(glob.glob(os.path.join(ROOT, "runners", "*", "verification.json"))):
+        d = json.load(open(f))
+        V2 += d["items"] if isinstance(d, dict) else d
+    v2 = [v.get("verdict", "") for v in V2]
+    M["NClaimsTwo"] = str(len(V2))
+    M["NClaimLibsTwo"] = str(len(glob.glob(os.path.join(ROOT, "runners", "*", "verification.json"))))
+    M["NConfirmedTwo"] = str(sum(v == "CONFIRMED" for v in v2))
+    M["NDocumentedTwo"] = str(sum(v == "DOCUMENTED-LIMITATION" for v in v2))
+    M["NNotReproducedTwo"] = str(sum(v in ("NOT-REPRODUCED", "HARNESS-ERROR", "REFERENCE-WRONG") for v in v2))
 
     # ----------------------------------------------------------------- history
     dates = [h.get("date", "") for h in H]

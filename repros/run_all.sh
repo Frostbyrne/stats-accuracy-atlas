@@ -59,6 +59,11 @@ for d in gonum go-math; do
   done
 done
 
+# --- R (base stats) ---------------------------------------------------------------------------
+if command -v Rscript >/dev/null; then
+  for f in "$HERE/r"/*.R; do s=$(basename "$f" .R); cd "$HERE/r"; run "r/$s" Rscript --vanilla "$s.R"; done
+else echo "Rscript not found: skipping R repros" | tee -a "$LOG"; fi
+
 # --- Java (Apache Commons Math 3.6.1, jar from Maven Central, checksum-verified) --------------
 cd "$HERE/commons-math3"
 JAR=lib/commons-math3-3.6.1.jar

@@ -165,7 +165,8 @@ $-\log_{10}$ of the relative error, capped at 17.
 \paragraph{Tiers.}
 The \emph{core} tier contains results of at least \CoreResultMin, arguments of at most
 \CoreArgMax, and quantiles at probabilities $p$ with $\CorePMin \le p \le 1-\CoreUpperGap$.
-Everything else is in the \emph{extreme} tier, which is reported separately. The upper bound on
+Everything else is in the \emph{extreme} tier, which is reported separately; this includes
+quantiles whose true value lies below the double range and therefore rounds to zero. The upper bound on
 $p$ is discussed in Section~\ref{sec:disc}: a quantile at $p$ very close to one is ill-conditioned
 as a function of a double $p$, and libraries provide inverse survival functions for that case.
 
@@ -182,13 +183,15 @@ A benchmark that reports other people's bugs must first rule out its own. We use
 mechanisms.
 
 \paragraph{Positive controls.}
-Two mature libraries serve as controls: SciPy~\cite{virtanen2020} and Apache Commons Statistics,
-which are developed independently of each other and of the harness. In this snapshot they return
-\LibScipyCoreBad{} and \LibCstatCoreBad{} wrong results, respectively, in the core tier, with
-median accuracies of \LibScipyMedianDigits{} and \LibCstatMedianDigits{} correct digits. A wrong
-reference or a parameterization mistake in the harness would show up as a failure in both
-controls at the same case; zero failures in two independent controls is strong evidence that the
-references and conversions are right.
+Two mature libraries served as controls from the start: SciPy~\cite{virtanen2020} and Apache
+Commons Statistics, which are developed independently of each other and of the harness. In this
+snapshot they return \LibScipyCoreBad{} and \LibCstatCoreBad{} wrong results, respectively, in the
+core tier, with median accuracies of \LibScipyMedianDigits{} and \LibCstatMedianDigits{} correct
+digits. Two libraries added later, Boost.Math (\LibBoostNCore{} core cases) and the Python standard
+library (\LibPystdlibNCore{} core cases), also return \LibBoostCoreBad{} and \LibPystdlibCoreBad{}
+wrong core-tier results. A wrong reference or a parameterization mistake in the harness would show
+up as a failure in every control at the same case. Zero failures in four independently developed
+libraries is strong evidence that the references and conversions are right.
 
 \paragraph{Reference bugs caught by the controls.}
 During development the controls caught \NRefBugsDev{} genuine reference bugs, all fixed before
@@ -207,6 +210,11 @@ library output with a freshly written minimal program in the library's own langu
 each constructor's parameterization), and checked the library's documentation and source for
 documented limitations. The outcome was \NConfirmed{} confirmed, \NDocumented{} documented
 limitations, \NNotReproduced{} not reproduced, and \NWrongRefs{} wrong references.
+When R, Julia, Boost.Math and GSL were added, the same protocol was applied to their worst
+failures, each checked by a separate agent that had not seen that library's runner: \NClaimsTwo{}
+further claims across \NClaimLibsTwo{} libraries, of which \NConfirmedTwo{} were confirmed,
+\NDocumentedTwo{} were documented limitations, and \NNotReproducedTwo{} were not reproduced.
+(Boost.Math had no core-tier failures to verify.)
 
 The claim that was not reproduced was a \emph{misattribution}, and it is instructive. The Go
 runner had called the Go standard library's \texttt{math.Erfcinv} (and related functions) while

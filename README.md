@@ -64,9 +64,7 @@ always shows the current state.
 | stdlib-js (stats-base-dists 0.3.1) | `gamma.cdf(1016.338…, 1000, 1)` | 0.69395 | 0.70000 (known: #16533) |
 | Math.NET 5.0.0 | `new Gamma(0.01, 1).CumulativeDistribution(1.83e-16)` (70th percentile) | **0** | 0.7 |
 | Math.NET 5.0.0 | `new ChiSquared(0.1).CumulativeDistribution(1.17e-20)` | **0** | 0.1 |
-| GSL 2.8 | `gsl_cdf_gamma_Pinv(0.7, 0.01, 1)` | **NaN** + error | 1.831e-16 |
-| GSL 2.8 | `gsl_cdf_chisq_Pinv(0.3, 0.1)` | **NaN** + error | 4.076e-11 |
-| Distributions.jl 0.25.136 (StatsFuns 2.3.1) | `cdf(TDist(1.0), -318309.886…)` | 1.0000028e-6 | 1.0e-6 |
+| Distributions.jl 0.25.136 (StatsFuns 2.3.1) | `cdf(TDist(1.0), -318309.886…)` | 1.0000028e-6 | 1.0e-6 (known: StatsFuns.jl#239) |
 | Distributions.jl 0.25.136 (StatsFuns 2.3.1) | `ccdf(FDist(1.0, 1.0), 4.05e11)` | 9.99992e-7 | 1.0e-6 |
 | Commons Math 3.6.1 | `new GammaDistribution(0.01, 1).density(1.83e-16)` | **0** | 3.823e13 |
 
@@ -83,12 +81,18 @@ always shows the current state.
 | stdlib-js, Commons Math 3, simple-statistics | normal quantile at p = 1e-30 | **−Infinity** | −11.464 |
 | jStat 1.9.6 | `jStat.normal.inv(1e-30, 0, 1)` | −11.370 | −11.464 |
 | Gonum 0.17.0 | `Poisson{Lambda: 0.01}.Survival(6)` | 0 | 1.97e-18 |
-| GSL 2.8 | `gsl_cdf_tdist_Pinv(1e-10, 1)` | −3183097229.9 | −3183098861.8 |
-| GSL 2.8 | `gsl_cdf_gamma_Pinv(1e-30, 1000, 1)` | **NaN** + error | 679.63 |
 | Distributions.jl 0.25.136 (StatsFuns 2.3.1) | `cdf(TDist(1.0), -3.18e9)` | **0** | 1.0e-10 |
+| R 4.6.2 | `qf(1e-10, 1, 1)` | **0** | 2.467e-20 (known: FIXME in `src/nmath/qf.c`) |
 
-**Clean results:** SciPy 1.18.1, Apache Commons Statistics 1.3, Boost.Math 1.91 and the Python
-standard library return **no wrong results in the core tier**, with a median of ~16–17 correct digits. If you're on the JVM, prefer Commons
+**Fixed by recent releases.** The weekly run tracks the latest release of every library, and
+this has already caught real fixes. GSL 2.9 (released 2026-11-30) returns correct values for every
+GSL 2.8 failure that the independent verification confirmed, among them the gamma, χ² and beta
+inverse CDFs that returned NaN on valid inputs and `gsl_cdf_tdist_Pinv(p, 1)` in the tail. Python
+3.14's `statistics.NormalDist.cdf` is accurate in the lower tail, where Python 3.12 returned 0 at
+p = 1e-30. If your platform still ships the older versions, upgrade.
+
+**Clean results:** SciPy 1.18.1, Apache Commons Statistics 1.3, Boost.Math 1.92, GSL 2.9 and the
+Python 3.14 standard library return **no wrong results in the core tier**, with a median of ~16–17 correct digits. If you're on the JVM, prefer Commons
 Statistics over Commons Math 3. In JavaScript, stdlib-js is far more accurate than jStat or
 simple-statistics (simple-statistics documents its functions as approximations).
 

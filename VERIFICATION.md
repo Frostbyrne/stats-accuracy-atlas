@@ -102,3 +102,49 @@ Actions taken on its findings:
 | 75 | Math.NET Numerics | special.lbeta | `[0.001, 100000000.0]` | None | 6.888758205 | 6.888757944107056 | 3.8e-08 | CONFIRMED |
 
 Raw record: [`verification.json`](verification.json).
+
+## Round 2: libraries added later (R, Julia, Boost.Math, GSL)
+
+Same protocol: for each new library, a separate agent that had not seen that library's runner
+re-derived the worst failing core-tier cases from scratch (its own mpmath truth, its own minimal program,
+and a check of the library's docs). Boost.Math had no core-tier failures to verify. R's runner could only
+be executed on CI (a local install was blocked by a permission check), so R is reported from CI results.
+
+### gsl: 1 documented-limitation, 11 confirmed
+
+| Call | Library returned | True | Verdict | Note |
+|---|---|---|---|---|
+| `gsl_cdf_fdist_Pinv(0.5, 0.5, 0.7)` | NaN + GSL_EDOM 'nu1 < 1' (fdistinv.c:44) | 0.60376009505244533001 | DOCUMENTED-LIMITATION | The F distribution is mathematically valid for nu1=0.5, but cdf/fdistinv.c has a deliberate explicit check `if (nu1 < 1.0) CDF_ERROR("nu1 < 1", GSL_EDOM)` (same for nu2). The restriction is in the source, not in the manu |
+| `gsl_cdf_beta_Pinv(1e-06, 2000, 2000)` | NaN + GSL_EFAILED (betainv.c:181) | 0.46247154997416352388 | CONFIRMED | GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returni |
+| `gsl_cdf_beta_Pinv(0.7, 0.01, 0.01)` | NaN + GSL_EFAILED (betainv.c:181) | 1 - 6.4281199357186124 | CONFIRMED | GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returni |
+| `gsl_cdf_gamma_Pinv(1e-10, 10000, 3)` | NaN + GSL_EFAILED (gammainv.c:111) | 28130.885046133162556 | CONFIRMED | GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returni |
+| `gsl_cdf_gamma_Pinv(1e-30, 1000, 1)` | NaN + GSL_EFAILED (gammainv.c:111) | 679.63065462643155002 | CONFIRMED | GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returni |
+| `gsl_cdf_gamma_Pinv(0.7, 0.01, 1)` | NaN + GSL_EFAILED (gammainv.c:111) | 1.8309524563808334366e | CONFIRMED | GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returni |
+| `gsl_cdf_chisq_Pinv(1e-30, 10000)` | NaN + GSL_EFAILED (gammainv.c:111 via ch | 8464.5442978975565186 | CONFIRMED | GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returni |
+| `gsl_cdf_chisq_Pinv(0.1, 0.1)` | NaN + GSL_EFAILED (gammainv.c:111) | 1.1689264114573042248e | CONFIRMED | GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returni |
+| `gsl_cdf_chisq_Pinv(0.3, 0.1)` | NaN + GSL_EFAILED (gammainv.c:111) | 4.0757943774653287727e | CONFIRMED | GSL_EFAILED 'inverse failed to converge' raised and NaN returned; the manual (doc/randist.rst) lists no parameter/tail restriction for this function, so the input is documented-valid. GSL fails loudly rather than returni |
+| `gsl_cdf_tdist_Pinv(1e-30, 1)` | -16331239353195370 (rel err 0.99995) | -3.1830988618379064501 | CONFIRMED | Root cause in tdistinv.c: for nu==1 GSL returns tan(M_PI*(P-0.5)) directly. In double, P-0.5 == -0.5 exactly for P=1e-30, so it evaluates tan(-M_PI/2 rounded) = -1.633e16. This is catastrophic cancellation. GSL's own gsl |
+| `gsl_cdf_tdist_Pinv(1e-15, 1)` | -315471663322406.12 (rel err 8.9e-3) | -318309886183790.64680 | CONFIRMED | Same cancellation in tan(M_PI*(P-0.5)) for nu==1. Silent wrong value. gsl_cdf_cauchy_Pinv gets this right. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl/v.c; truth: mpmath 65 digits, log-spa |
+| `gsl_cdf_tdist_Pinv(1e-10, 1)` | -3183097229.9361382 (rel err 5.1e-7) | -3183098861.8379065993 | CONFIRMED | Same cancellation for nu==1. gsl_cdf_tdist_P(got,1)=1.0000005e-10, which confirms the inverse is off by about 5e-7 relative. Silent wrong value. [GSL 2.8 (system libgsl, pkg-config 2.8); own program /tmp/atlas-verify-gsl |
+
+Raw record: [`runners/gsl/verification.json`](runners/gsl/verification.json).
+
+### julia: 12 confirmed
+
+| Call | Library returned | True | Verdict | Note |
+|---|---|---|---|---|
+| `cdf(TDist(1.0), -3183098861.837907)` | 0.0 | 9.9999999999999996161e | CONFIRMED | Truth = atan(1/\|x\|)/pi (Cauchy closed form) = I_z(1/2,1/2)/2, agree. cdf(Cauchy(),x) in the same library gives 9.99999528e-11 and beta_inc(0.5,0.5,1/(1+x^2))[1]/2 gives 1e-10, so the zero is avoidable. x^2/(1+x^2) roun |
+| `ccdf(TDist(0.5), 102849115625.71901)` | 0.0 | 1.0000000000287556765e | CONFIRMED | Total loss: r = x^2/0.5 ~ 2e22, u rounds to 1. beta_inc(0.25,0.5,0.5/(0.5+x^2))[1]/2 = 1.0000000000287559e-6 in-library. |
+| `ccdf(FDist(1.0, 1.0), 4.052846675025408e19)` | 0.0 | 1.0000000827403710144e | CONFIRMED | Truth also = 1-2/pi*atan(sqrt(x)) closed form for F(1,1). beta_inc(0.5,0.5,1/(1+x))[1] = 1.000000082740371e-10 in-library. exp(logccdf(...)) also 0. |
+| `ccdf(FDist(0.5, 0.7), 2.1276209499711308e16)` | 0.0 | 1.0000000000287556674e | CONFIRMED | r = 0.5x/0.7 ~ 1.5e16 > 2^53, u rounds to 1.0, beta_inc upper = 0. |
+| `cdf(TDist(2.5), -876543788227.9991)` | 0.0 | 1.000000000000000141e- | CONFIRMED | r = x^2/2.5 ~ 3e23; total loss. |
+| `cdf(TDist(0.5), -102849115631.63402)` | 0.0 | 9.9999999999999991852e | CONFIRMED | Same mechanism as 274. |
+| `ccdf(TDist(1.0), 31856450773459.215)` | 0.0 | 9.9920072216264088179e | CONFIRMED | Cauchy closed form agrees with I_z route. Total loss. |
+| `cdf(TDist(2.5), -876543.78822689)` | 1.0000104675722914e-15 | 1.0000000000000000351e | CONFIRMED | rel err 1.05e-5 (r ~ 3e11, ~r*eps). Partial cancellation, same root cause. |
+| `ccdf(FDist(1.0, 1.0), 405284734545.376)` | 9.999916003690194e-7 | 1.0000000000287556384e | CONFIRMED | rel err 8.4e-6; matches F(1,1) closed form truth. Partial cancellation. |
+| `cdf(TDist(1.0), -318309.8861827435)` | 1.0000028493125668e-6 | 1.0000000000000000002e | CONFIRMED | rel err 2.85e-6; Cauchy closed form truth. Partial cancellation (r ~ 1e11). |
+| `cdf(FDist(0.5, 0.7), 2.1276209499711308e16)` | 1.0 | 0.99999899999999997124 | CONFIRMED | rel err 1.0e-6: u rounds to 1.0 so beta_inc lower returns exactly 1. Same root cause as 1899; the cdf here is representable (0.999999) so returning 1.0 exceeds the 1e-8 threshold. |
+| `ccdf(FDist(30.0, 3.0), 2.7183995614276676e9)` | 9.992007588399395e-15 | 9.992007221626410164e- | CONFIRMED | rel err 3.67e-8 (r = 10*x ~ 2.7e10, r*eps ~ 3e-6 bound; observed smaller). Exceeds 1e-8, marginal but same root cause. |
+
+Raw record: [`runners/julia/verification.json`](runners/julia/verification.json).
+

@@ -117,6 +117,8 @@ CASES = {
     # Gonum 0.17.0
     'gonum/studentst-quantile-tail': ('gonum/studentst-quantile-tail.go', lambda: t_quantile(1e-30, 1e5)),
     'gonum/poisson-survival-zero': ('gonum/poisson-survival-zero.go', lambda: poisson_sf(6, 0.01)),
+    # R base stats
+    'r/qf-small-p': ('r/qf-small-p.R', lambda: mp.tan(mp.pi * D(1e-10) / 2) ** 2),  # F(1,1) quantile closed form
     # Go standard library math
     'go-math/erfcinv-inf': ('go-math/erfcinv-inf.go',
                             lambda: solve_log(lambda y: 1 / mp.erfc(y), 1 / D(1e-20), mpf(1), mpf(20))),

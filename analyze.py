@@ -62,7 +62,8 @@ def tier(c):
     if c["fn"] == "ppf":
         # 1-x < 1e-5: the double p fixes the tail probability 1-p to only ~1e-11, an ill-conditioned regime
         # for which libraries provide inverse-survival functions; scored as extreme.
-        if x < 1e-30 or 1 - x < 1e-5 or abs(ref) > 1e30 or (ref != 0 and abs(ref) < 1e-30):
+        # ref == 0 away from the median: the true quantile underflows the double range
+        if x < 1e-30 or 1 - x < 1e-5 or abs(ref) > 1e30 or (ref == 0 and x != 0.5) or (ref != 0 and abs(ref) < 1e-30):
             return "extreme"
     elif c["dist"] != "special":
         if ref < 1e-30 or (x is not None and abs(x) > 1e30) or (x is not None and x != 0 and abs(x) < 1e-30):

@@ -36,6 +36,10 @@ Disclosure text used in every post:
 | statrs `erf`/`erfc` ~1e-10 error | Already fixed on main (statrs-dev/statrs#412), awaiting release |
 | Gonum: Student t tail quantile, Poisson survival | Gonum adopted a No-AI contribution policy (gonum/gonum#2124) |
 | simple-statistics: `probit(1e-30)` = −Infinity | Maintainer states autonomous AI contributions are unwelcome, and the function chain is documented as approximate |
+| Julia StatsFuns.jl 2.3.1: t/F cdf and ccdf lose precision/become 0 for large \|x\| | Already reported: JuliaStats/StatsFuns.jl#239 (open) |
+| GSL 2.8: gamma/chi² and beta inverse CDFs fail (NaN + error), `tdist_Pinv(p, 1)` cancellation | **Fixed in GSL 2.9** (released 2026-11-30): verified locally that all six cases return correct values. Nothing to file. |
+| R 4.6.2: `qf` returns 0 / loses digits for small p | Known to R core: `src/nmath/qf.c` carries `// FIXME: (1/qb - 1) = (1 - qb)/qb; if we know qb ~= 1, should use other tail`. R's Bugzilla also requires an account. Not filed. |
+| Python 3.12 `statistics.NormalDist.cdf` lower tail | Already fixed in Python 3.14. Nothing to file. |
 | Commons Math 3 (t inverse tail, `erfcInv`, normal inverse tail, gamma density) | Apache JIRA requires an account. Commons Math 3 is in maintenance mode, and its successor Commons Statistics passes every core case. Ready-to-file text is below for a human to submit if desired. |
 
 ## Ready to file (needs a human account)
